@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leslie Basilio</title>
+    <link rel="icon" type="image/x-icon" href="/images/favicon_io/android-chrome-512x512.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar-container" aria-label="Navegación principal">
+
+        <div class="navbar-section">
+            <div class="site-logo">
+                <a href="index.html">
+                    <img class="site-logo" src="images/site-logo-02.png" alt="">
+                </a>
+            </div>
+            <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="primary-navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="navbar-list-container" id="primary-navigation">
+                <ul class="navbar-list">
+                    <a class="navbar-link" href="about-us.html">
+                        <li class="navlist-item">Quienes somos</li>
+                    </a>
+                    <a class="navbar-link" href="sell.html">
+                        <li class="navlist-item">Vender</li>
+                    </a>
+                    <a class="navbar-link" href="rent.html">
+                        <li class="navlist-item">Alquilar</li>
+                    </a>
+                    <a class="navbar-btn" href="contact-us.html">Contactanos</a>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header>
+        <section class="hero-content">
+            <div class="search-hero">
+                <p class="search-bar-eyebrow">LESLIE BASILIO - NEGOCIOS INMOBILIARIOS</p>
+                <h1 class="search-bar-main-title">
+                    ¿A dónde te querés mudar?
+                </h1>
+
+                <main class="search-section">
+                    <div class="search-container">
+                        <input class="search-input" type="search" name="" id="" placeholder="Dirección, barrio, zona, codigo postal">
+                        <a href="#">
+                            <input class="credit-btn" type="button" value="Apto crédito">
+                        </a>
+
+                        <select class="options" id="operation-filter" data-filter="operation">
+                            <option value="" selected>Operación</option>
+                            <option value="buy">Comprar</option>
+                            <option value="rent">Alquilar</option>
+                            <option value="temporary">Temporario</option>
+                        </select>
+
+                        <select class="options" id="price-filter" data-filter="price">
+                            <option value="" selected>Precio</option>
+                        </select>
+                        <div class="filter-panel price-panel" data-filter-panel="price" id="price-filter-panel" role="dialog" aria-labelledby="price-filter-title" hidden>
+                            <div class="filter-panel-content">
+                                <h2 class="filter-panel-title" id="price-filter-title">Precio</h2>
+                                <div class="filter-field">
+                                    <span class="filter-label">Moneda</span>
+                                    <div class="currency-options" role="group" aria-label="Moneda">
+                                        <button class="filter-choice is-selected" type="button" data-currency="USD" aria-pressed="true">USD</button>
+                                        <button class="filter-choice" type="button" data-currency="ARS" aria-pressed="false">ARS</button>
+                                    </div>
+                                </div>
+                                <div class="price-range">
+                                    <label class="filter-field">
+                                        <span class="filter-label">Mínimo</span>
+                                        <select name="price-min" aria-label="Precio mínimo">
+                                            <option value="">0</option>
+                                            <option value="50000">50.000</option>
+                                            <option value="100000">100.000</option>
+                                            <option value="250000">250.000</option>
+                                            <option value="500000">500.000</option>
+                                            <option value="1000000">1.000.000</option>
+                                        </select>
+                                    </label>
+                                    <span class="range-separator" aria-hidden="true">–</span>
+                                    <label class="filter-field">
+                                        <span class="filter-label">Máximo</span>
+                                        <select name="price-max" aria-label="Precio máximo">
+                                            <option value="">—</option>
+                                            <option value="50000">50.000</option>
+                                            <option value="100000">100.000</option>
+                                            <option value="250000">250.000</option>
+                                            <option value="500000">500.000</option>
+                                            <option value="1000000">1.000.000</option>
+                                        </select>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="filter-panel-footer">
+                                <button class="filter-done" type="button" data-filter-done>Listo</button>
+                            </div>
+                        </div>
+
+                        <select class="options" id="rooms-filter" data-filter="rooms">
+                            <option value="" selected>Ambientes</option>
+                        </select>
+                        <div class="filter-panel rooms-panel" data-filter-panel="rooms" id="rooms-filter-panel" role="dialog" aria-labelledby="rooms-filter-title" hidden>
+                            <div class="rooms-panel-content">
+                                <h2 class="filter-panel-title" id="rooms-filter-title">Ambientes</h2>
+                                <fieldset class="room-filter-group">
+                                    <legend>Cantidad de ambientes</legend>
+                                    <span class="filter-label">Ambientes</span>
+                                    <div class="room-choices" role="group" aria-label="Ambientes">
+                                        <button class="filter-choice is-selected" type="button" data-room-group="rooms" data-room-value="any" aria-pressed="true">Cualquiera</button>
+                                        <button class="filter-choice" type="button" data-room-group="rooms" data-room-value="1" aria-pressed="false">1</button>
+                                        <button class="filter-choice" type="button" data-room-group="rooms" data-room-value="2" aria-pressed="false">2</button>
+                                        <button class="filter-choice" type="button" data-room-group="rooms" data-room-value="3" aria-pressed="false">3</button>
+                                        <button class="filter-choice" type="button" data-room-group="rooms" data-room-value="4" aria-pressed="false">4</button>
+                                        <button class="filter-choice" type="button" data-room-group="rooms" data-room-value="5+" aria-pressed="false">5+</button>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="room-filter-group">
+                                    <legend>Cantidad de dormitorios</legend>
+                                    <span class="filter-label">Dormitorios</span>
+                                    <div class="room-choices" role="group" aria-label="Dormitorios">
+                                        <button class="filter-choice is-selected" type="button" data-room-group="bedrooms" data-room-value="any" aria-pressed="true">Cualquiera</button>
+                                        <button class="filter-choice" type="button" data-room-group="bedrooms" data-room-value="1" aria-pressed="false">1</button>
+                                        <button class="filter-choice" type="button" data-room-group="bedrooms" data-room-value="2" aria-pressed="false">2</button>
+                                        <button class="filter-choice" type="button" data-room-group="bedrooms" data-room-value="3" aria-pressed="false">3</button>
+                                        <button class="filter-choice" type="button" data-room-group="bedrooms" data-room-value="4" aria-pressed="false">4</button>
+                                        <button class="filter-choice" type="button" data-room-group="bedrooms" data-room-value="5+" aria-pressed="false">5+</button>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="room-filter-group">
+                                    <legend>Cantidad de baños</legend>
+                                    <span class="filter-label">Baños</span>
+                                    <div class="room-choices" role="group" aria-label="Baños">
+                                        <button class="filter-choice is-selected" type="button" data-room-group="bathrooms" data-room-value="any" aria-pressed="true">Cualquiera</button>
+                                        <button class="filter-choice" type="button" data-room-group="bathrooms" data-room-value="1" aria-pressed="false">1</button>
+                                        <button class="filter-choice" type="button" data-room-group="bathrooms" data-room-value="2" aria-pressed="false">2</button>
+                                        <button class="filter-choice" type="button" data-room-group="bathrooms" data-room-value="3" aria-pressed="false">3</button>
+                                        <button class="filter-choice" type="button" data-room-group="bathrooms" data-room-value="4" aria-pressed="false">4</button>
+                                        <button class="filter-choice" type="button" data-room-group="bathrooms" data-room-value="5+" aria-pressed="false">5+</button>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="filter-panel-footer">
+                                <button class="filter-done" type="button" data-filter-done>Listo</button>
+                            </div>
+                        </div>
+
+                        <select class="options" id="property-type-filter" data-filter="property-type">
+                            <option value="" selected>Tipo de propiedad</option>
+                        </select>
+                        <div class="filter-panel property-type-panel" data-filter-panel="property-type" id="property-type-filter-panel" role="dialog" aria-labelledby="property-type-filter-title" hidden>
+                            <div class="property-type-options">
+                                <fieldset class="property-category">
+                                    <legend>
+                                        <label><input type="checkbox" data-category-toggle="departamento"> Departamento</label>
+                                    </legend>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="departamento" value="departamento"> Departamento</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="departamento" value="ph"> PH</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="departamento" value="loft"> Loft</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="departamento" value="penthouse"> Penthouse</label>
+                                </fieldset>
+                                <fieldset class="property-category">
+                                    <legend><label><input type="checkbox" data-category-toggle="casa"> Casa</label></legend>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="casa" value="casa"> Casa</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="casa" value="duplex"> Casa Dúplex</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="casa" value="quinta"> Casa quinta</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="casa" value="chalet"> Chalet</label>
+                                </fieldset>
+                                <fieldset class="property-category">
+                                    <legend><label><input type="checkbox" data-category-toggle="terreno"> Terreno</label></legend>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="terreno" value="terreno"> Terreno</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="terreno" value="lote"> Lote</label>
+                                </fieldset>
+                                <fieldset class="property-category">
+                                    <legend><label><input type="checkbox" data-category-toggle="comercial"> Comercial</label></legend>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="comercial" value="local"> Local comercial</label>
+                                    <label class="property-type-option"><input type="checkbox" data-property-category="comercial" value="oficina"> Oficina</label>
+                                </fieldset>
+                            </div>
+                            <div class="filter-panel-footer">
+                                <button class="filter-done" type="button" data-filter-done>Listo</button>
+                            </div>
+                        </div>
+
+                        <select class="options" id="more-filter" data-filter="more">
+                            <option value="" selected>Más</option>
+                        </select>
+                        <div class="filter-panel more-panel" data-filter-panel="more" id="more-filter-panel" role="dialog" aria-labelledby="more-filter-title" hidden>
+                            <div class="filter-panel-content">
+                                <h2 class="filter-panel-title" id="more-filter-title">Más filtros</h2>
+                                <label class="more-filter-select">
+                                    <span class="visually-hidden">Cocheras</span>
+                                    <select name="garages" aria-label="Cocheras">
+                                        <option value="">Cocheras</option>
+                                        <option value="1">1 cochera</option>
+                                        <option value="2">2 o más cocheras</option>
+                                    </select>
+                                </label>
+                                <label class="more-filter-select">
+                                    <span class="visually-hidden">Pileta</span>
+                                    <select name="pool" aria-label="Pileta">
+                                        <option value="">Pileta</option>
+                                        <option value="yes">Sí</option>
+                                        <option value="no">No</option>
+                                    </select>
+                                </label>
+                                <label class="more-filter-select">
+                                    <span class="visually-hidden">Mascotas</span>
+                                    <select name="pets" aria-label="Mascotas">
+                                        <option value="">Mascotas</option>
+                                        <option value="yes">Sí</option>
+                                        <option value="no">No</option>
+                                    </select>
+                                </label>
+                                <fieldset class="surface-filter">
+                                    <legend>Superficie</legend>
+                                    <div class="surface-types">
+                                        <label><input type="radio" name="surface-type" value="covered" checked> Cubierta</label>
+                                        <label><input type="radio" name="surface-type" value="total"> Total</label>
+                                    </div>
+                                    <div class="surface-range">
+                                        <label><span class="visually-hidden">Superficie desde</span><input type="number" name="surface-min" min="0" placeholder="Desde"></label>
+                                        <label><span class="visually-hidden">Superficie hasta</span><input type="number" name="surface-max" min="0" placeholder="Hasta"></label>
+                                        <span>m²</span>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="filter-panel-footer">
+                                <button class="filter-done" type="button" data-filter-done>Listo</button>
+                            </div>
+                        </div>
+
+                        <input class="search-btn" type="submit" value="Buscar">
+
+                    </div>
+                </main>
+            </div>
+        </section>
+
+    </header>
+    
+    <section class="properties-section">
+        <div class="">
+            <h4 class="explore-eyebrow-title">Explorá</h4>
+            <h5 class="discover-properties">Todas nuestras propiedades</h5>
+        </div>
+        <div class="properties-cards-container">
+            <div class="card">
+                <div class="card-content">
+                    <img class="card-icon" src="./images/building-4-svgrepo-com-01.svg" alt="">
+                    <p class="card-eyebrow">Alquiler / venta</p>
+                    <h3 class="card-main-title">Departamentos</h3>
+                    <div class="card-footer">
+                        <p class="properties-count">3.000 publicadas</p>
+                        <a class="navigate-link" href="#">
+                            Ver propiedaddes <span class="navigate-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content">
+                    <img class="card-icon" src="./images/house-svgrepo-com-01.svg" alt="">
+                    <p class="card-eyebrow">Alquiler / venta</p>
+                    <h3 class="card-main-title">Casas</h3>
+                    <div class="card-footer">
+                        <p class="properties-count">3.000 publicadas</p>
+                        <a class="navigate-link" href="#">
+                            Ver propiedaddes <span class="navigate-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content">
+                    <img class="card-icon" src="./images/calendar-svgrepo-com-01.svg" alt="">
+                    <p class="card-eyebrow">Alquiler</p>
+                    <h3 class="card-main-title">Alquileres Temporales</h3>
+                    <div class="card-footer">
+                        <p class="properties-count">3.000 publicadas</p>
+                        <a class="navigate-link" href="#">
+                            Ver propiedaddes <span class="navigate-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content">
+                    <img class="card-icon" src="./images/constructor-hat-helmet-protection-svgrepo-com.svg" alt="">
+                    <p class="card-eyebrow">Venta</p>
+                    <h3 class="card-main-title">Emprendimientos</h3>
+                    <div class="card-footer">
+                        <p class="properties-count">3.000 publicadas</p>
+                        <a class="navigate-link" href="#">
+                            Ver propiedaddes <span class="navigate-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="recent-properties-container">
+        <div class="recent-gallery">
+            <div class="recent-gallery-header">
+                <div>
+                    <h4 class="discover-eyebrow-title">Descubrí</h4>
+                    <h5 class="discover-properties">Nuestros nuevos ingresos</h5>
+                </div>
+                <div class="recent-gallery-controls" role="group" aria-label="Controles de la galería">
+                    <button class="gallery-arrow" type="button" data-gallery-direction="-1" aria-label="Propiedades anteriores" disabled>&larr;</button>
+                    <button class="gallery-arrow" type="button" data-gallery-direction="1" aria-label="Propiedades siguientes">&rarr;</button>
+                </div>
+            </div>
+            <div class="recent-card-container" role="region" aria-label="Propiedades recientes" aria-roledescription="carrusel" tabindex="0">
+            <div class="recent-card">
+                <p class="property-tag">Nuevo</p>
+                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
+                <img src="https://placehold.co/470x250" alt="">
+                <div class="card-data">
+                    <h4 class="property-price">AR$ 1.300.000</h4>
+                    <h4 class="property-title">Property title</h4>
+                    <p class="property-location">Location</p>
+                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
+                </div>
+            </div>
+            
+            <div class="recent-card">
+                <p class="property-tag">Nuevo</p>
+                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
+                <img src="https://placehold.co/470x250" alt="">
+                <div class="card-data">
+                    <h4 class="property-price">AR$ 1.300.000</h4>
+                    <h4 class="property-title">Property title</h4>
+                    <p class="property-location">Location</p>
+                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
+                </div>
+            </div>
+
+            <div class="recent-card">
+                <p class="property-tag">Nuevo</p>
+                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
+                <img src="https://placehold.co/470x250" alt="">
+                <div class="card-data">
+                    <h4 class="property-price">AR$ 1.300.000</h4>
+                    <h4 class="property-title">Property title</h4>
+                    <p class="property-location">Location</p>
+                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
+                </div>
+            </div>
+
+            <div class="recent-card">
+                <p class="property-tag">Nuevo</p>
+                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
+                <img src="https://placehold.co/470x250" alt="">
+                <div class="card-data">
+                    <h4 class="property-price">AR$ 1.300.000</h4>
+                    <h4 class="property-title">Property title</h4>
+                    <p class="property-location">Location</p>
+                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
+                </div>
+            </div>
+
+            <div class="recent-card">
+                <p class="property-tag">Nuevo</p>
+                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
+                <img src="https://placehold.co/470x250" alt="">
+                <div class="card-data">
+                    <h4 class="property-price">AR$ 1.300.000</h4>
+                    <h4 class="property-title">Property title</h4>
+                    <p class="property-location">Location</p>
+                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
+                </div>
+            </div>
+
+            <div class="recent-card">
+                <p class="property-tag">Nuevo</p>
+                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
+                <img src="https://placehold.co/470x250" alt="">
+                <div class="card-data">
+                    <h4 class="property-price">AR$ 1.300.000</h4>
+                    <h4 class="property-title">Property title</h4>
+                    <p class="property-location">Location</p>
+                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
+                </div>
+            </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="selling-section">
+        <div class="selling-prop-container">
+            <div class="mesaage-section">
+                <p class="contact-us-eyebrow">Contactános</p>
+                <h4 class="message-title">¿Querés vender tu propiedad?</h4>
+                <p class="message-description">Te acompañamos para venderla en el menor tiempo posible.</p>
+            </div>
+            <div class="buttons-section">
+                <input class="wanna-sell-btn" type="button" value="Quiero vender">
+                <input class="contact-assesment" type="button" value="Hablar con un asesor">
+            </div>
+        </div>
+    </section>
+
+
+    <footer>
+        <div class="footer-info-container">
+            <div class="social-container">
+                <img class="footer-site-logo" src="./images/site-logo-02.png" alt="">
+                <p class="about-description">Servicios inmobiliaros para la Provincia de Buenos Aires</p>
+                <div class="social-btn-container">
+                    <div>
+                        <a href="#">
+                            <img class="icon-mail" src="./images/mail-svgrepo.svg" alt="">
+                        </a>
+                    </div>
+                    <div class="icon">
+                        <a href="#">
+                            <img class="icon-instagram" src="./images/instagram-icon-svgrepo.svg" alt="">
+                        </a>
+                    </div>
+                    <div>
+                        <a href="#">
+                            <img class="icon-whatsapp" src="./images/whatsapp-communication-message-interaction-network-svgrepo-com.svg" alt="">
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="about-us-container">
+                <h4 class="footer-main-title">Nosotros</h4>
+                <ul class="link-menu">
+                    <a class="link-item" href="#">
+                        <li class="list-item">Misión, visión y valores</li>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Aviso de privacidad</li>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Politica de cookies</li>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Terminos y condiciones</li>
+                    </a>
+                </ul>
+            </div>
+            <div class="about-us-container">
+                <h4 class="footer-main-title">Explorá</h4>
+                <ul class="link-menu">
+                    <a class="link-item" href="#">
+                        <li class="list-item">Directorio de propiedades</li>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Propiedades en venta</li>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Propiedades en alquiler</li>
+                    </a>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Emprendimientos</li>
+                    </a>
+                </ul>
+            </div>
+            <div class="about-us-container">
+                <h4 class="footer-main-title">Leslie Basilio</h4>
+                <ul class="link-menu">
+                    <a class="link-item" href="#">
+                        <li class="list-item">Contactáme</li>
+                    </a>
+                    <a class="link-item" href="#">
+                        <li class="list-item">Vendé tu propiedad</li>
+                    </a>
+                </ul>
+            </div>
+            <hr class="footer-divider">
+            <div class="legal-container">
+                <p class="copy-text">&copy;2026 Leslie Basilio - Todos los derechos reservados</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="index.js" defer></script>
+</body>
+</html>

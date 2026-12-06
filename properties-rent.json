@@ -1,0 +1,51 @@
+[
+  {
+    "category": "Casas",
+    "properties": [
+      { "type": "Casa", "title": "Casa con jardín y quincho", "price": "USD 850", "location": "La Plata, Buenos Aires", "details": "3 dormitorios · 2 baños · 180 m²" },
+      { "type": "Chalet", "title": "Chalet tranquilo con parque", "price": "USD 1.100", "location": "City Bell, Buenos Aires", "details": "4 dormitorios · 3 baños · 220 m²" },
+      { "type": "Dúplex", "title": "Dúplex cercano a servicios", "price": "USD 720", "location": "Gonnet, Buenos Aires", "details": "3 dormitorios · 2 baños · 140 m²" },
+      { "type": "Quinta", "title": "Quinta para disfrutar al aire libre", "price": "USD 950", "location": "Brandsen, Buenos Aires", "details": "3 dormitorios · 2 baños · 300 m²" },
+      { "type": "Cabaña", "title": "Cabaña rodeada de naturaleza", "price": "USD 580", "location": "Punta Indio, Buenos Aires", "details": "2 dormitorios · 1 baño · 95 m²" }
+    ]
+  },
+  {
+    "category": "Departamentos",
+    "properties": [
+      { "type": "Departamento", "title": "Departamento luminoso", "price": "USD 480", "location": "La Plata, Buenos Aires", "details": "2 ambientes · 1 baño · 56 m²" },
+      { "type": "PH", "title": "PH con patio", "price": "USD 620", "location": "Villa Elisa, Buenos Aires", "details": "3 ambientes · 1 baño · 82 m²" },
+      { "type": "Loft", "title": "Loft moderno", "price": "USD 550", "location": "La Plata, Buenos Aires", "details": "2 ambientes · 1 baño · 68 m²" },
+      { "type": "Penthouse", "title": "Penthouse con terraza", "price": "USD 1.300", "location": "La Plata, Buenos Aires", "details": "4 ambientes · 3 baños · 190 m²" },
+      { "type": "Monoambiente", "title": "Monoambiente amoblado", "price": "USD 390", "location": "Berisso, Buenos Aires", "details": "1 ambiente · 1 baño · 38 m²" }
+    ]
+  },
+  {
+    "category": "Cocheras",
+    "properties": [
+      { "type": "Cochera", "title": "Cochera en edificio", "price": "USD 80", "location": "La Plata, Buenos Aires", "details": "Acceso con portón · 12 m²" },
+      { "type": "Cochera cubierta", "title": "Cochera cubierta con seguridad", "price": "USD 110", "location": "La Plata, Buenos Aires", "details": "Cubierta · Seguridad · 15 m²" },
+      { "type": "Cochera descubierta", "title": "Espacio guardacoche", "price": "USD 60", "location": "City Bell, Buenos Aires", "details": "Descubierta · Acceso cómodo · 12 m²" },
+      { "type": "Cochera doble", "title": "Cochera doble", "price": "USD 145", "location": "La Plata, Buenos Aires", "details": "2 vehículos · Cubierta · 28 m²" }
+    ]
+  },
+  {
+    "category": "Oficinas y comercios",
+    "properties": [
+      { "type": "Oficina", "title": "Oficina profesional", "price": "USD 450", "location": "La Plata, Buenos Aires", "details": "3 ambientes · 1 baño · 72 m²" },
+      { "type": "Estudio profesional", "title": "Estudio equipado", "price": "USD 530", "location": "La Plata, Buenos Aires", "details": "4 ambientes · 1 baño · 90 m²" },
+      { "type": "Local comercial", "title": "Local sobre avenida", "price": "USD 750", "location": "Berisso, Buenos Aires", "details": "Frente comercial · 95 m²" },
+      { "type": "Galpón", "title": "Galpón con acceso de carga", "price": "USD 1.100", "location": "Ensenada, Buenos Aires", "details": "Entrada de camiones · 380 m²" },
+      { "type": "Depósito", "title": "Depósito con oficina", "price": "USD 820", "location": "La Plata, Buenos Aires", "details": "Área de guardado · 260 m²" }
+    ]
+  },
+  {
+    "category": "Terrenos y otros",
+    "properties": [
+      { "type": "Terreno", "title": "Terreno con servicios", "price": "USD 280", "location": "City Bell, Buenos Aires", "details": "Lote de 600 m² · Servicios" },
+      { "type": "Lote", "title": "Lote para emprendimiento", "price": "USD 220", "location": "Villa Elisa, Buenos Aires", "details": "Lote de 300 m² · Zona residencial" },
+      { "type": "Campo", "title": "Campo con mejoras", "price": "Consultar", "location": "Magdalena, Buenos Aires", "details": "12 hectáreas · Acceso por camino" },
+      { "type": "Edificio", "title": "Edificio completo", "price": "Consultar", "location": "La Plata, Buenos Aires", "details": "Unidades residenciales · 680 m²" },
+      { "type": "Fondo de comercio", "title": "Fondo de comercio equipado", "price": "Consultar", "location": "La Plata, Buenos Aires", "details": "Local operativo · Excelente ubicación" }
+    ]
+  }
+]
