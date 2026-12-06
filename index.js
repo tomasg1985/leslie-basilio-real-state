@@ -395,6 +395,15 @@ if (gallery instanceof HTMLElement && galleryButtons.length > 0) {
     updateGalleryButtons();
 }
 
+function getPropertyDetailsUrl(operation, category, propertyIndex) {
+    const params = new URLSearchParams({
+        operation,
+        category,
+        index: String(propertyIndex)
+    });
+    return `./property-details.html?${params.toString()}`;
+}
+
 const buyPropertyGroupsContainer = document.querySelector('[data-buy-property-groups]');
 const buyResultsCount = document.querySelector('[data-buy-results-count]');
 const buyEmptyState = document.querySelector('[data-buy-empty-state]');
@@ -420,8 +429,8 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         return;
     }
 
-    const createPropertyCard = (property, category) => {
-        const card = document.createElement('article');
+    const createPropertyCard = (property, category, propertyIndex) => {
+        const card = document.createElement('a');
         const tag = document.createElement('p');
         const likeButton = document.createElement('img');
         const image = document.createElement('img');
@@ -432,6 +441,9 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         const details = document.createElement('p');
 
         card.className = 'recent-card';
+        card.classList.add('recent-card-link');
+        card.href = getPropertyDetailsUrl(isRentalListing ? 'rent' : 'sale', category, propertyIndex);
+        card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
         card.dataset.propertyCategory = category;
         card.dataset.propertyType = property.type;
         const priceMatch = property.price.match(/[\d.]+/);
@@ -485,7 +497,9 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         title.className = 'buy-property-group-title';
         title.textContent = category;
         cards.className = 'buy-property-group-cards';
-        properties.forEach((property) => cards.appendChild(createPropertyCard(property, category)));
+        properties.forEach((property, propertyIndex) => {
+            cards.appendChild(createPropertyCard(property, category, propertyIndex));
+        });
         group.append(title, cards);
         buyPropertyGroupsContainer.appendChild(group);
     });
@@ -749,4 +763,229 @@ if (propertyContactForm instanceof HTMLFormElement) {
         }
         propertyContactForm.reset();
     });
+}
+
+function renderPropertyDetails(property, operation, category) {
+    const title = document.querySelector('.property-detail-title');
+    const operationLabel = document.querySelector('.property-detail-heading .property-detail-eyebrow');
+    const value = document.querySelector('.property-value');
+    const summary = document.querySelector('.property-description');
+    const characteristics = document.querySelector('.property-caracteristics-main');
+    const mainImage = document.querySelector('#property-main-image');
+    const description = document.querySelector('.property-description-text');
+    const descriptionDetails = document.querySelector('.property-description-details');
+
+    if (
+        !(title instanceof HTMLElement)
+        || !(operationLabel instanceof HTMLElement)
+        || !(value instanceof HTMLElement)
+        || !(summary instanceof HTMLElement)
+        || !(characteristics instanceof HTMLElement)
+        || !(mainImage instanceof HTMLImageElement)
+        || !(description instanceof HTMLElement)
+        || !(descriptionDetails instanceof HTMLElement)
+    ) {
+        throw new Error('No se encontró el contenido necesario para mostrar el detalle de la propiedad.');
+    }
+
+    const propertyDetails = typeof property.details === 'string' ? property.details : '';
+    const detailItems = propertyDetails.split('·').map((item) => item.trim()).filter(Boolean);
+    const operationName = operation === 'rent' ? 'Alquiler' : 'Venta';
+    const area = propertyDetails.match(/[\d.]+\s*m²/i)?.[0] || 'No especificada';
+    const propertyDescription = `${property.title} en ${property.location}. ${propertyDetails} Consultanos para recibir más información.`;
+
+    title.textContent = property.title;
+    operationLabel.textContent = `Propiedad en ${operationName.toLowerCase()}`;
+    value.textContent = property.price;
+    summary.textContent = propertyDetails;
+    description.textContent = propertyDescription;
+    mainImage.src = 'https://placehold.co/1200x900';
+    mainImage.alt = `${property.title} en ${property.location}`;
+    characteristics.replaceChildren(...detailItems.map((item) => {
+        const listItem = document.createElement('li');
+        const label = document.createElement('span');
+        listItem.className = 'caracteristic-list-item';
+        label.textContent = item;
+        listItem.appendChild(label);
+        return listItem;
+    }));
+
+    const publishDate = document.querySelector('.property-publish-date');
+    if (publishDate instanceof HTMLElement) {
+        publishDate.hidden = true;
+    }
+
+    const propertyCode = document.querySelector('.property-code');
+    if (propertyCode instanceof HTMLElement) {
+        propertyCode.textContent = `${category} · ${property.location}`;
+    }
+
+    const descriptionValues = Array.from(descriptionDetails.querySelectorAll('strong'));
+    if (descriptionValues.length >= 3) {
+        descriptionValues[0].textContent = property.type;
+        descriptionValues[1].textContent = operationName;
+        descriptionValues[2].textContent = area;
+    }
+
+    const imageTag = document.querySelector('.image-tag');
+    if (imageTag instanceof HTMLElement) {
+        imageTag.hidden = true;
+    }
+
+    const thumbnails = document.querySelector('.thumbnail-container');
+    if (thumbnails instanceof HTMLElement) {
+        thumbnails.hidden = true;
+    }
+
+    const amenities = document.querySelector('.amenities-container');
+    if (amenities instanceof HTMLElement) {
+        amenities.hidden = true;
+    }
+}
+
+const relatedPropertiesContainer = document.querySelector('[data-related-properties]');
+const relatedPropertiesStatus = document.querySelector('[data-related-properties-status]');
+const propertyDetailStatus = document.querySelector('[data-property-detail-status]');
+const propertyDetailParams = new URLSearchParams(window.location.search);
+const hasPropertySelection = ['operation', 'category', 'index'].some((key) => propertyDetailParams.has(key));
+
+if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus instanceof HTMLElement) {
+    (async () => {
+        try {
+            const operation = hasPropertySelection
+                ? propertyDetailParams.get('operation')
+                : relatedPropertiesContainer.dataset.operation;
+            const category = hasPropertySelection
+                ? propertyDetailParams.get('category')
+                : relatedPropertiesContainer.dataset.category;
+            const indexValue = hasPropertySelection ? propertyDetailParams.get('index') : null;
+            const selectedIndex = indexValue !== null && /^\d+$/.test(indexValue)
+                ? Number(indexValue)
+                : null;
+            const location = relatedPropertiesContainer.dataset.location || '';
+            const limit = Number.parseInt(relatedPropertiesContainer.dataset.limit || '', 10);
+            const propertiesFile = operation === 'rent'
+                ? './properties-rent.json'
+                : operation === 'sale'
+                    ? './properties-sale.json'
+                    : null;
+
+            if (
+                !propertiesFile
+                || !category
+                || !location
+                || !Number.isInteger(limit)
+                || limit < 1
+                || (hasPropertySelection && (!Number.isSafeInteger(selectedIndex) || selectedIndex < 0))
+            ) {
+                throw new Error('La referencia de la propiedad no es válida.');
+            }
+
+            const response = await fetch(propertiesFile);
+            if (!response.ok) {
+                throw new Error(`No se pudieron cargar las propiedades (${response.status}).`);
+            }
+
+            const groups = await response.json();
+            if (!Array.isArray(groups) || groups.some((item) => !Array.isArray(item.properties))) {
+                throw new Error('El archivo de propiedades debe contener una lista válida.');
+            }
+
+            const group = groups.find((item) => item.category === category);
+            if (!group) {
+                throw new Error(`No se encontró la categoría de propiedades: ${category}.`);
+            }
+
+            let selectedLocation = location;
+            if (hasPropertySelection) {
+                const property = group.properties[selectedIndex];
+                if (
+                    !property
+                    || typeof property.title !== 'string'
+                    || typeof property.type !== 'string'
+                    || typeof property.location !== 'string'
+                    || typeof property.price !== 'string'
+                ) {
+                    throw new Error('No se encontró la propiedad solicitada.');
+                }
+
+                renderPropertyDetails(property, operation, category);
+                selectedLocation = property.location;
+                relatedPropertiesContainer.dataset.operation = operation;
+                relatedPropertiesContainer.dataset.category = category;
+                relatedPropertiesContainer.dataset.location = selectedLocation;
+            }
+
+            const normalizedLocation = selectedLocation.toLocaleLowerCase('es-AR');
+            const candidates = groups.flatMap((propertyGroup) =>
+                propertyGroup.properties.map((property, propertyIndex) => ({
+                    property,
+                    propertyIndex,
+                    category: propertyGroup.category
+                }))
+            ).filter(({ category: propertyCategory, propertyIndex }) =>
+                !hasPropertySelection || propertyCategory !== category || propertyIndex !== selectedIndex
+            );
+            const isSameLocation = ({ property }) =>
+                property.location?.toLocaleLowerCase('es-AR').includes(normalizedLocation);
+            const recommended = [
+                ...candidates.filter((candidate) => candidate.category === category && isSameLocation(candidate)),
+                ...candidates.filter((candidate) => candidate.category === category && !isSameLocation(candidate)),
+                ...candidates.filter((candidate) => candidate.category !== category && isSameLocation(candidate)),
+                ...candidates.filter((candidate) => candidate.category !== category && !isSameLocation(candidate))
+            ].slice(0, limit);
+
+            if (recommended.length === 0) {
+                relatedPropertiesStatus.textContent = 'No hay propiedades recomendadas disponibles.';
+                return;
+            }
+
+            const cards = recommended.map(({ property, propertyIndex, category: propertyCategory }) => {
+                const card = document.createElement('a');
+                const type = document.createElement('p');
+                const image = document.createElement('img');
+                const content = document.createElement('div');
+                const price = document.createElement('h4');
+                const title = document.createElement('h5');
+                const propertyLocation = document.createElement('p');
+                const details = document.createElement('p');
+
+                card.className = 'recent-card recent-card-link';
+                card.href = getPropertyDetailsUrl(operation, propertyCategory, propertyIndex);
+                card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
+                type.className = 'property-tag';
+                type.textContent = property.type;
+                image.src = 'https://placehold.co/470x250';
+                image.alt = `${property.type} recomendado en ${property.location}`;
+                image.loading = 'lazy';
+                content.className = 'card-data';
+                price.className = 'property-price';
+                price.textContent = property.price;
+                title.className = 'property-title';
+                title.textContent = property.title;
+                propertyLocation.className = 'property-location';
+                propertyLocation.textContent = property.location;
+                details.className = 'property-caracteristics';
+                details.textContent = property.details;
+                content.append(price, title, propertyLocation, details);
+                card.append(type, image, content);
+
+                return card;
+            });
+
+            relatedPropertiesContainer.replaceChildren(...cards);
+            relatedPropertiesStatus.hidden = true;
+        } catch (error) {
+            console.error('No se pudieron cargar las propiedades solicitadas.', error);
+            if (hasPropertySelection) {
+                if (propertyDetailStatus instanceof HTMLElement) {
+                    propertyDetailStatus.textContent = 'No se pudo cargar la propiedad solicitada.';
+                    propertyDetailStatus.hidden = false;
+                }
+                document.body.classList.add('property-detail-load-error');
+            } else {
+                relatedPropertiesStatus.textContent = 'No se pudieron cargar las propiedades recomendadas.';
+            }
+        }
+    })();
 }
