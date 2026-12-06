@@ -1068,6 +1068,12 @@ header{
     scrollbar-width: none;
 }
 
+.recent-properties-status{
+    margin: -35px auto 0;
+    max-width: 1950px;
+    color: var(--color-muted);
+}
+
 .recent-card-container::-webkit-scrollbar{
     display: none;
 }

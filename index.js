@@ -355,22 +355,25 @@ document.addEventListener('click', (event) => {
 
 const gallery = document.querySelector('.recent-card-container');
 const galleryButtons = document.querySelectorAll('.gallery-arrow');
+const updatePropertyGalleryButtons = () => {
+    if (!(gallery instanceof HTMLElement)) {
+        return;
+    }
+
+    const maxScrollLeft = gallery.scrollWidth - gallery.clientWidth;
+    const previousButton = document.querySelector('[data-gallery-direction="-1"]');
+    const nextButton = document.querySelector('[data-gallery-direction="1"]');
+
+    if (previousButton instanceof HTMLButtonElement) {
+        previousButton.disabled = gallery.scrollLeft <= 1;
+    }
+
+    if (nextButton instanceof HTMLButtonElement) {
+        nextButton.disabled = gallery.scrollLeft >= maxScrollLeft - 1;
+    }
+};
 
 if (gallery instanceof HTMLElement && galleryButtons.length > 0) {
-    const updateGalleryButtons = () => {
-        const maxScrollLeft = gallery.scrollWidth - gallery.clientWidth;
-        const previousButton = document.querySelector('[data-gallery-direction="-1"]');
-        const nextButton = document.querySelector('[data-gallery-direction="1"]');
-
-        if (previousButton instanceof HTMLButtonElement) {
-            previousButton.disabled = gallery.scrollLeft <= 1;
-        }
-
-        if (nextButton instanceof HTMLButtonElement) {
-            nextButton.disabled = gallery.scrollLeft >= maxScrollLeft - 1;
-        }
-    };
-
     galleryButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const firstCard = gallery.querySelector('.recent-card');
@@ -390,18 +393,94 @@ if (gallery instanceof HTMLElement && galleryButtons.length > 0) {
         });
     });
 
-    gallery.addEventListener('scroll', updateGalleryButtons, { passive: true });
-    window.addEventListener('resize', updateGalleryButtons);
-    updateGalleryButtons();
+    gallery.addEventListener('scroll', updatePropertyGalleryButtons, { passive: true });
+    window.addEventListener('resize', updatePropertyGalleryButtons);
+    updatePropertyGalleryButtons();
 }
 
-function getPropertyDetailsUrl(operation, category, propertyIndex) {
-    const params = new URLSearchParams({
-        operation,
-        category,
-        index: String(propertyIndex)
-    });
+function getPropertyDetailsUrl(propertyId) {
+    const params = new URLSearchParams({ id: propertyId });
     return `./property-details.html?${params.toString()}`;
+}
+
+function getPropertyPrimaryImageUrl(supabase, property, placeholder = 'https://placehold.co/470x250') {
+    const images = Array.isArray(property.property_images) ? [...property.property_images] : [];
+    images.sort((first, second) => first.sort_order - second.sort_order);
+    const imagePath = images[0]?.storage_path;
+
+    return imagePath
+        ? supabase.storage.from('property-images').getPublicUrl(imagePath).data.publicUrl
+        : placeholder;
+}
+
+const recentPropertiesContainer = document.querySelector('[data-recent-properties]');
+const recentPropertiesStatus = document.querySelector('[data-recent-properties-status]');
+
+if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus instanceof HTMLElement) {
+    (async () => {
+        try {
+            const supabase = await window.supabaseClientReady;
+            const { data: properties, error } = await supabase
+                .from('properties')
+                .select('*, property_images(storage_path, sort_order)')
+                .eq('status', 'published')
+                .order('created_at', { ascending: false })
+                .limit(8);
+
+            if (error) {
+                throw error;
+            }
+            if (!Array.isArray(properties)) {
+                throw new Error('Supabase devolvió una lista de propiedades no válida.');
+            }
+            if (properties.length === 0) {
+                recentPropertiesStatus.textContent = 'Todavía no hay propiedades publicadas.';
+                return;
+            }
+
+            const cards = properties.map((property) => {
+                const card = document.createElement('a');
+                const type = document.createElement('p');
+                const likeButton = document.createElement('img');
+                const image = document.createElement('img');
+                const content = document.createElement('div');
+                const price = document.createElement('h4');
+                const title = document.createElement('h4');
+                const location = document.createElement('p');
+                const details = document.createElement('p');
+                card.className = 'recent-card recent-card-link';
+                card.href = getPropertyDetailsUrl(property.id);
+                card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
+                type.className = 'property-tag';
+                type.textContent = property.type;
+                likeButton.className = 'like-btn';
+                likeButton.src = './images/heart-svgrepo-com.svg';
+                likeButton.alt = '';
+                image.src = getPropertyPrimaryImageUrl(supabase, property);
+                image.alt = `${property.type} en ${property.location}`;
+                image.loading = 'lazy';
+                content.className = 'card-data';
+                price.className = 'property-price';
+                price.textContent = property.price;
+                title.className = 'property-title';
+                title.textContent = property.title;
+                location.className = 'property-location';
+                location.textContent = property.location;
+                details.className = 'property-caracteristics';
+                details.textContent = property.details || '';
+                content.append(price, title, location, details);
+                card.append(type, likeButton, image, content);
+                return card;
+            });
+
+            recentPropertiesContainer.replaceChildren(...cards);
+            recentPropertiesStatus.hidden = true;
+            updatePropertyGalleryButtons();
+        } catch (error) {
+            console.error('No se pudieron cargar las propiedades recientes.', error);
+            recentPropertiesStatus.textContent = 'No se pudieron cargar las propiedades recientes.';
+        }
+    })();
 }
 
 const buyPropertyGroupsContainer = document.querySelector('[data-buy-property-groups]');
@@ -410,18 +489,39 @@ const buyEmptyState = document.querySelector('[data-buy-empty-state]');
 
 if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanceof HTMLElement && buyEmptyState instanceof HTMLElement) {
     const isRentalListing = /rent(?:\.html)?$/.test(window.location.pathname);
-    const propertiesFile = isRentalListing ? './properties-rent.json' : './properties-sale.json';
+    const operation = isRentalListing ? 'rent' : 'sale';
     const listingLabel = isRentalListing ? 'en alquiler' : 'en venta';
 
     (async () => {
     let buyPropertyGroups = [];
 
     try {
-        const response = await fetch(propertiesFile);
-        if (!response.ok) {
-            throw new Error(`No se pudo cargar ${propertiesFile}`);
+        const supabase = await window.supabaseClientReady;
+        const { data: properties, error } = await supabase
+            .from('properties')
+            .select('*, property_images(storage_path, sort_order)')
+            .eq('operation', operation)
+            .eq('status', 'published')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            throw error;
         }
-        buyPropertyGroups = await response.json();
+        if (!Array.isArray(properties)) {
+            throw new Error('Supabase devolvió una lista de propiedades no válida.');
+        }
+
+        const groups = new Map();
+        properties.forEach((property) => {
+            if (!groups.has(property.category)) {
+                groups.set(property.category, []);
+            }
+            groups.get(property.category).push(property);
+        });
+        buyPropertyGroups = Array.from(groups, ([category, categoryProperties]) => ({
+            category,
+            properties: categoryProperties
+        }));
     } catch (error) {
         console.error(error);
         buyEmptyState.hidden = false;
@@ -429,7 +529,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         return;
     }
 
-    const createPropertyCard = (property, category, propertyIndex) => {
+    const createPropertyCard = (property, category, supabase) => {
         const card = document.createElement('a');
         const tag = document.createElement('p');
         const likeButton = document.createElement('img');
@@ -442,15 +542,16 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
 
         card.className = 'recent-card';
         card.classList.add('recent-card-link');
-        card.href = getPropertyDetailsUrl(isRentalListing ? 'rent' : 'sale', category, propertyIndex);
+        card.href = getPropertyDetailsUrl(property.id);
         card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
         card.dataset.propertyCategory = category;
         card.dataset.propertyType = property.type;
+        const propertyDetails = typeof property.details === 'string' ? property.details : '';
         const priceMatch = property.price.match(/[\d.]+/);
-        const bedrooms = property.details.match(/(\d+)\s*dormitorios?/i);
-        const bathrooms = property.details.match(/(\d+)\s*baños?/i);
-        const rooms = property.details.match(/(\d+)\s*ambientes?/i);
-        const area = property.details.match(/([\d.]+)\s*m²/i);
+        const bedrooms = propertyDetails.match(/(\d+)\s*dormitorios?/i);
+        const bathrooms = propertyDetails.match(/(\d+)\s*baños?/i);
+        const rooms = propertyDetails.match(/(\d+)\s*ambientes?/i);
+        const area = propertyDetails.match(/([\d.]+)\s*m²/i);
         const garageCount = category === 'Cocheras'
             ? property.type === 'Cochera múltiple' ? 3 : property.type === 'Cochera doble' ? 2 : 1
             : ['Casas', 'Departamentos'].includes(category) ? 1 : 0;
@@ -470,7 +571,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         likeButton.className = 'like-btn';
         likeButton.src = './images/heart-svgrepo-com.svg';
         likeButton.alt = '';
-        image.src = 'https://placehold.co/470x250';
+        image.src = getPropertyPrimaryImageUrl(supabase, property);
         image.alt = `${property.type} ${listingLabel} en ${property.location}`;
         image.loading = 'lazy';
         cardData.className = 'card-data';
@@ -481,13 +582,14 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         location.className = 'property-location';
         location.textContent = property.location;
         details.className = 'property-caracteristics';
-        details.textContent = property.details;
+        details.textContent = propertyDetails;
         cardData.append(price, title, location, details);
         card.append(tag, likeButton, image, cardData);
 
         return card;
     };
 
+    const supabase = await window.supabaseClientReady;
     buyPropertyGroups.forEach(({ category, properties }) => {
         const group = document.createElement('section');
         const title = document.createElement('h3');
@@ -497,8 +599,8 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         title.className = 'buy-property-group-title';
         title.textContent = category;
         cards.className = 'buy-property-group-cards';
-        properties.forEach((property, propertyIndex) => {
-            cards.appendChild(createPropertyCard(property, category, propertyIndex));
+        properties.forEach((property) => {
+            cards.appendChild(createPropertyCard(property, category, supabase));
         });
         group.append(title, cards);
         buyPropertyGroupsContainer.appendChild(group);
@@ -765,7 +867,7 @@ if (propertyContactForm instanceof HTMLFormElement) {
     });
 }
 
-function renderPropertyDetails(property, operation, category) {
+function renderPropertyDetails(supabase, property) {
     const title = document.querySelector('.property-detail-title');
     const operationLabel = document.querySelector('.property-detail-heading .property-detail-eyebrow');
     const value = document.querySelector('.property-value');
@@ -790,16 +892,17 @@ function renderPropertyDetails(property, operation, category) {
 
     const propertyDetails = typeof property.details === 'string' ? property.details : '';
     const detailItems = propertyDetails.split('·').map((item) => item.trim()).filter(Boolean);
-    const operationName = operation === 'rent' ? 'Alquiler' : 'Venta';
+    const operationName = property.operation === 'rent' ? 'Alquiler' : 'Venta';
     const area = propertyDetails.match(/[\d.]+\s*m²/i)?.[0] || 'No especificada';
-    const propertyDescription = `${property.title} en ${property.location}. ${propertyDetails} Consultanos para recibir más información.`;
+    const propertyDescription = property.description
+        || `${property.title} en ${property.location}. ${propertyDetails} Consultanos para recibir más información.`;
 
     title.textContent = property.title;
     operationLabel.textContent = `Propiedad en ${operationName.toLowerCase()}`;
     value.textContent = property.price;
     summary.textContent = propertyDetails;
     description.textContent = propertyDescription;
-    mainImage.src = 'https://placehold.co/1200x900';
+    mainImage.src = getPropertyPrimaryImageUrl(supabase, property, 'https://placehold.co/1200x900');
     mainImage.alt = `${property.title} en ${property.location}`;
     characteristics.replaceChildren(...detailItems.map((item) => {
         const listItem = document.createElement('li');
@@ -810,14 +913,55 @@ function renderPropertyDetails(property, operation, category) {
         return listItem;
     }));
 
+    const images = Array.isArray(property.property_images) ? [...property.property_images] : [];
+    images.sort((first, second) => first.sort_order - second.sort_order);
+    const thumbnailContainer = document.querySelector('.thumbnail-container');
+    const thumbnailGallery = document.querySelector('.thumbnail-gallery');
+    if (thumbnailContainer instanceof HTMLElement && thumbnailGallery instanceof HTMLElement) {
+        thumbnailGallery.replaceChildren();
+        thumbnailContainer.hidden = images.length === 0;
+        images.forEach((image, index) => {
+            const imageUrl = supabase.storage.from('property-images').getPublicUrl(image.storage_path).data.publicUrl;
+            const thumbnail = document.createElement('button');
+            const thumbnailImage = document.createElement('img');
+            thumbnail.type = 'button';
+            thumbnail.className = `property-thumbnail${index === 0 ? ' is-active' : ''}`;
+            thumbnail.dataset.image = imageUrl;
+            thumbnail.setAttribute('aria-label', `Ver imagen ${index + 1}`);
+            if (index === 0) {
+                thumbnail.setAttribute('aria-current', 'true');
+            }
+            thumbnailImage.src = imageUrl;
+            thumbnailImage.alt = image.alt_text || `Vista ${index + 1} de ${property.title}`;
+            thumbnail.appendChild(thumbnailImage);
+            thumbnail.addEventListener('click', () => {
+                mainImage.src = imageUrl;
+                thumbnailGallery.querySelectorAll('.property-thumbnail').forEach((item) => {
+                    const isActive = item === thumbnail;
+                    item.classList.toggle('is-active', isActive);
+                    if (isActive) {
+                        item.setAttribute('aria-current', 'true');
+                    } else {
+                        item.removeAttribute('aria-current');
+                    }
+                });
+            });
+            thumbnailGallery.appendChild(thumbnail);
+        });
+    }
+
     const publishDate = document.querySelector('.property-publish-date');
     if (publishDate instanceof HTMLElement) {
-        publishDate.hidden = true;
+        const createdAt = new Date(property.created_at);
+        publishDate.textContent = Number.isNaN(createdAt.getTime())
+            ? ''
+            : `Publicada: ${new Intl.DateTimeFormat('es-AR', { dateStyle: 'long' }).format(createdAt)}`;
+        publishDate.hidden = Number.isNaN(createdAt.getTime());
     }
 
     const propertyCode = document.querySelector('.property-code');
     if (propertyCode instanceof HTMLElement) {
-        propertyCode.textContent = `${category} · ${property.location}`;
+        propertyCode.textContent = `${property.category} · ${property.id.slice(0, 8).toUpperCase()}`;
     }
 
     const descriptionValues = Array.from(descriptionDetails.querySelectorAll('strong'));
@@ -832,14 +976,30 @@ function renderPropertyDetails(property, operation, category) {
         imageTag.hidden = true;
     }
 
-    const thumbnails = document.querySelector('.thumbnail-container');
-    if (thumbnails instanceof HTMLElement) {
-        thumbnails.hidden = true;
-    }
-
     const amenities = document.querySelector('.amenities-container');
-    if (amenities instanceof HTMLElement) {
-        amenities.hidden = true;
+    const amenityCards = amenities?.querySelector('.amenity-cards');
+    const amenityNames = Array.isArray(property.amenities)
+        ? property.amenities.filter((amenity) => typeof amenity === 'string' && amenity.trim())
+        : [];
+    if (amenities instanceof HTMLElement && amenityCards instanceof HTMLElement) {
+        amenities.hidden = amenityNames.length === 0;
+        const card = document.createElement('div');
+        const heading = document.createElement('h4');
+        const tags = document.createElement('div');
+        card.className = 'card';
+        heading.className = 'amenity-title';
+        heading.textContent = 'Amenities y equipamiento';
+        tags.className = 'amenity-card-tags';
+        amenityNames.forEach((amenity) => {
+            const tag = document.createElement('p');
+            const check = document.createElement('span');
+            check.textContent = '✓';
+            tag.className = 'amenity-tag';
+            tag.append(check, document.createTextNode(` ${amenity.trim()}`));
+            tags.appendChild(tag);
+        });
+        card.append(heading, tags);
+        amenityCards.replaceChildren(card);
     }
 }
 
@@ -847,92 +1007,76 @@ const relatedPropertiesContainer = document.querySelector('[data-related-propert
 const relatedPropertiesStatus = document.querySelector('[data-related-properties-status]');
 const propertyDetailStatus = document.querySelector('[data-property-detail-status]');
 const propertyDetailParams = new URLSearchParams(window.location.search);
-const hasPropertySelection = ['operation', 'category', 'index'].some((key) => propertyDetailParams.has(key));
+const hasPropertySelection = propertyDetailParams.has('id');
+const selectedPropertyId = propertyDetailParams.get('id');
 
 if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus instanceof HTMLElement) {
     (async () => {
         try {
-            const operation = hasPropertySelection
-                ? propertyDetailParams.get('operation')
-                : relatedPropertiesContainer.dataset.operation;
-            const category = hasPropertySelection
-                ? propertyDetailParams.get('category')
-                : relatedPropertiesContainer.dataset.category;
-            const indexValue = hasPropertySelection ? propertyDetailParams.get('index') : null;
-            const selectedIndex = indexValue !== null && /^\d+$/.test(indexValue)
-                ? Number(indexValue)
-                : null;
-            const location = relatedPropertiesContainer.dataset.location || '';
+            const supabase = await window.supabaseClientReady;
             const limit = Number.parseInt(relatedPropertiesContainer.dataset.limit || '', 10);
-            const propertiesFile = operation === 'rent'
-                ? './properties-rent.json'
-                : operation === 'sale'
-                    ? './properties-sale.json'
-                    : null;
-
-            if (
-                !propertiesFile
-                || !category
-                || !location
-                || !Number.isInteger(limit)
-                || limit < 1
-                || (hasPropertySelection && (!Number.isSafeInteger(selectedIndex) || selectedIndex < 0))
-            ) {
-                throw new Error('La referencia de la propiedad no es válida.');
+            if (!Number.isInteger(limit) || limit < 1) {
+                throw new Error('La cantidad de propiedades recomendadas no es válida.');
             }
 
-            const response = await fetch(propertiesFile);
-            if (!response.ok) {
-                throw new Error(`No se pudieron cargar las propiedades (${response.status}).`);
-            }
-
-            const groups = await response.json();
-            if (!Array.isArray(groups) || groups.some((item) => !Array.isArray(item.properties))) {
-                throw new Error('El archivo de propiedades debe contener una lista válida.');
-            }
-
-            const group = groups.find((item) => item.category === category);
-            if (!group) {
-                throw new Error(`No se encontró la categoría de propiedades: ${category}.`);
-            }
-
-            let selectedLocation = location;
+            let selectedProperty = null;
             if (hasPropertySelection) {
-                const property = group.properties[selectedIndex];
-                if (
-                    !property
-                    || typeof property.title !== 'string'
-                    || typeof property.type !== 'string'
-                    || typeof property.location !== 'string'
-                    || typeof property.price !== 'string'
-                ) {
-                    throw new Error('No se encontró la propiedad solicitada.');
+                if (!selectedPropertyId) {
+                    throw new Error('Falta el identificador de la propiedad solicitada.');
                 }
 
-                renderPropertyDetails(property, operation, category);
-                selectedLocation = property.location;
-                relatedPropertiesContainer.dataset.operation = operation;
-                relatedPropertiesContainer.dataset.category = category;
-                relatedPropertiesContainer.dataset.location = selectedLocation;
+                const { data: property, error } = await supabase
+                    .from('properties')
+                    .select('*, property_images(storage_path, alt_text, sort_order)')
+                    .eq('id', selectedPropertyId)
+                    .eq('status', 'published')
+                    .single();
+
+                if (error) {
+                    throw error;
+                }
+                if (!property) {
+                    throw new Error('No se encontró la propiedad solicitada.');
+                }
+                selectedProperty = property;
+                renderPropertyDetails(supabase, property);
+                relatedPropertiesContainer.dataset.operation = property.operation;
+                relatedPropertiesContainer.dataset.category = property.category;
+                relatedPropertiesContainer.dataset.location = property.location;
+            }
+
+            const operation = selectedProperty?.operation || relatedPropertiesContainer.dataset.operation;
+            const category = selectedProperty?.category || relatedPropertiesContainer.dataset.category;
+            const selectedLocation = selectedProperty?.location || relatedPropertiesContainer.dataset.location || '';
+            if (!['sale', 'rent'].includes(operation) || !category) {
+                throw new Error('La referencia de las propiedades recomendadas no es válida.');
+            }
+
+            let candidatesQuery = supabase
+                .from('properties')
+                .select('*, property_images(storage_path, sort_order)')
+                .eq('operation', operation)
+                .eq('status', 'published')
+                .order('created_at', { ascending: false });
+            if (selectedProperty) {
+                candidatesQuery = candidatesQuery.neq('id', selectedProperty.id);
+            }
+            const { data: candidates, error: candidatesError } = await candidatesQuery;
+            if (candidatesError) {
+                throw candidatesError;
+            }
+            if (!Array.isArray(candidates)) {
+                throw new Error('Supabase devolvió recomendaciones no válidas.');
             }
 
             const normalizedLocation = selectedLocation.toLocaleLowerCase('es-AR');
-            const candidates = groups.flatMap((propertyGroup) =>
-                propertyGroup.properties.map((property, propertyIndex) => ({
-                    property,
-                    propertyIndex,
-                    category: propertyGroup.category
-                }))
-            ).filter(({ category: propertyCategory, propertyIndex }) =>
-                !hasPropertySelection || propertyCategory !== category || propertyIndex !== selectedIndex
-            );
-            const isSameLocation = ({ property }) =>
-                property.location?.toLocaleLowerCase('es-AR').includes(normalizedLocation);
+            const isSameLocation = (property) =>
+                normalizedLocation && property.location?.toLocaleLowerCase('es-AR').includes(normalizedLocation);
             const recommended = [
-                ...candidates.filter((candidate) => candidate.category === category && isSameLocation(candidate)),
-                ...candidates.filter((candidate) => candidate.category === category && !isSameLocation(candidate)),
-                ...candidates.filter((candidate) => candidate.category !== category && isSameLocation(candidate)),
-                ...candidates.filter((candidate) => candidate.category !== category && !isSameLocation(candidate))
+                ...candidates.filter((property) => property.category === category && isSameLocation(property)),
+                ...candidates.filter((property) => property.category === category && !isSameLocation(property)),
+                ...candidates.filter((property) => property.category !== category && isSameLocation(property)),
+                ...candidates.filter((property) => property.category !== category && !isSameLocation(property))
             ].slice(0, limit);
 
             if (recommended.length === 0) {
@@ -940,7 +1084,7 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 return;
             }
 
-            const cards = recommended.map(({ property, propertyIndex, category: propertyCategory }) => {
+            const cards = recommended.map((property) => {
                 const card = document.createElement('a');
                 const type = document.createElement('p');
                 const image = document.createElement('img');
@@ -951,11 +1095,11 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 const details = document.createElement('p');
 
                 card.className = 'recent-card recent-card-link';
-                card.href = getPropertyDetailsUrl(operation, propertyCategory, propertyIndex);
+                card.href = getPropertyDetailsUrl(property.id);
                 card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
                 type.className = 'property-tag';
                 type.textContent = property.type;
-                image.src = 'https://placehold.co/470x250';
+                image.src = getPropertyPrimaryImageUrl(supabase, property);
                 image.alt = `${property.type} recomendado en ${property.location}`;
                 image.loading = 'lazy';
                 content.className = 'card-data';
@@ -966,7 +1110,7 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 propertyLocation.className = 'property-location';
                 propertyLocation.textContent = property.location;
                 details.className = 'property-caracteristics';
-                details.textContent = property.details;
+                details.textContent = property.details || '';
                 content.append(price, title, propertyLocation, details);
                 card.append(type, image, content);
 

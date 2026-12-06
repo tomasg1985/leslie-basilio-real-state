@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administración de propiedades | Leslie Basilio</title>
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+    <main class="admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Leslie Basilio · Administración</p>
+                <h1>Propiedades</h1>
+            </div>
+            <a class="button button-secondary" href="../index.html">Volver al sitio</a>
+        </header>
+
+        <section class="panel login-panel" data-login-panel>
+            <h2>Ingresar</h2>
+            <p>Usá la cuenta administradora creada en Supabase Auth.</p>
+            <form data-login-form>
+                <label>
+                    Correo electrónico
+                    <input type="email" name="email" autocomplete="username" required>
+                </label>
+                <label>
+                    Contraseña
+                    <input type="password" name="password" autocomplete="current-password" required>
+                </label>
+                <button class="button button-primary" type="submit">Iniciar sesión</button>
+            </form>
+            <p class="status-message" data-login-status role="status" aria-live="polite"></p>
+        </section>
+
+        <section data-dashboard hidden>
+            <div class="dashboard-toolbar">
+                <p>Los cambios se guardan en Supabase y se reflejan en el sitio público.</p>
+                <div class="toolbar-actions">
+                    <button class="button button-secondary" type="button" data-import-properties>Importar datos actuales</button>
+                    <button class="button button-secondary" type="button" data-logout>Cerrar sesión</button>
+                </div>
+            </div>
+            <p class="status-message" data-admin-status role="status" aria-live="polite"></p>
+            <p class="setup-notice">
+                Para autorizar esta cuenta, agregá su UUID de Auth a <code>public.admin_users</code> desde SQL Editor.
+                Si la lista aparece vacía, verificá ese permiso.
+            </p>
+
+            <div class="admin-layout">
+                <aside class="panel property-list-panel">
+                    <div class="panel-heading">
+                        <h2>Listado</h2>
+                        <button class="button button-primary" type="button" data-new-property>Nueva propiedad</button>
+                    </div>
+                    <ul class="property-list" data-property-list></ul>
+                </aside>
+
+                <section class="panel editor-panel">
+                    <h2 data-form-heading>Nueva propiedad</h2>
+                    <form data-property-form>
+                        <input type="hidden" name="id">
+                        <div class="form-grid">
+                            <label>
+                                Operación
+                                <select name="operation" required>
+                                    <option value="sale">Venta</option>
+                                    <option value="rent">Alquiler</option>
+                                </select>
+                            </label>
+                            <label>
+                                Estado
+                                <select name="status" required>
+                                    <option value="draft">Borrador</option>
+                                    <option value="published">Publicado</option>
+                                    <option value="archived">Archivado</option>
+                                </select>
+                            </label>
+                            <label>
+                                Categoría
+                                <input name="category" list="property-categories" required>
+                                <datalist id="property-categories">
+                                    <option value="Casas"></option>
+                                    <option value="Departamentos"></option>
+                                    <option value="Terrenos"></option>
+                                    <option value="Locales"></option>
+                                    <option value="Cocheras"></option>
+                                </datalist>
+                            </label>
+                            <label>
+                                Tipo
+                                <input name="type" required>
+                            </label>
+                            <label class="form-grid-wide">
+                                Título
+                                <input name="title" required>
+                            </label>
+                            <label>
+                                Precio
+                                <input name="price" placeholder="USD 120.000" required>
+                            </label>
+                            <label>
+                                Ubicación
+                                <input name="location" required>
+                            </label>
+                            <label class="form-grid-wide">
+                                Características
+                                <input name="details" placeholder="2 dormitorios · 1 baño · 68 m²">
+                            </label>
+                            <label class="form-grid-wide">
+                                Descripción
+                                <textarea name="description" rows="5"></textarea>
+                            </label>
+                            <label class="form-grid-wide">
+                                Amenities y equipamiento (uno por línea)
+                                <textarea name="amenities" rows="4" placeholder="Pileta&#10;Parrilla&#10;Aire acondicionado"></textarea>
+                            </label>
+                            <label class="form-grid-wide">
+                                Fotos (JPEG, PNG o WebP; máximo 10 MB por archivo)
+                                <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                            </label>
+                        </div>
+                        <div class="existing-images" data-existing-images></div>
+                        <div class="form-actions">
+                            <button class="button button-primary" type="submit">Guardar propiedad</button>
+                            <button class="button button-secondary" type="button" data-cancel-edit>Limpiar</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="../supabase-config.js" defer></script>
+    <script src="../supabase-client.js" defer></script>
+    <script src="./admin.js" defer></script>
+</body>
+</html>

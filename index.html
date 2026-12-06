@@ -320,80 +320,17 @@
                     <button class="gallery-arrow" type="button" data-gallery-direction="1" aria-label="Propiedades siguientes">&rarr;</button>
                 </div>
             </div>
-            <div class="recent-card-container" role="region" aria-label="Propiedades recientes" aria-roledescription="carrusel" tabindex="0">
-            <div class="recent-card">
-                <p class="property-tag">Nuevo</p>
-                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
-                <img src="https://placehold.co/470x250" alt="">
-                <div class="card-data">
-                    <h4 class="property-price">AR$ 1.300.000</h4>
-                    <h4 class="property-title">Property title</h4>
-                    <p class="property-location">Location</p>
-                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
-                </div>
-            </div>
-            
-            <div class="recent-card">
-                <p class="property-tag">Nuevo</p>
-                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
-                <img src="https://placehold.co/470x250" alt="">
-                <div class="card-data">
-                    <h4 class="property-price">AR$ 1.300.000</h4>
-                    <h4 class="property-title">Property title</h4>
-                    <p class="property-location">Location</p>
-                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
-                </div>
-            </div>
-
-            <div class="recent-card">
-                <p class="property-tag">Nuevo</p>
-                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
-                <img src="https://placehold.co/470x250" alt="">
-                <div class="card-data">
-                    <h4 class="property-price">AR$ 1.300.000</h4>
-                    <h4 class="property-title">Property title</h4>
-                    <p class="property-location">Location</p>
-                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
-                </div>
-            </div>
-
-            <div class="recent-card">
-                <p class="property-tag">Nuevo</p>
-                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
-                <img src="https://placehold.co/470x250" alt="">
-                <div class="card-data">
-                    <h4 class="property-price">AR$ 1.300.000</h4>
-                    <h4 class="property-title">Property title</h4>
-                    <p class="property-location">Location</p>
-                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
-                </div>
-            </div>
-
-            <div class="recent-card">
-                <p class="property-tag">Nuevo</p>
-                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
-                <img src="https://placehold.co/470x250" alt="">
-                <div class="card-data">
-                    <h4 class="property-price">AR$ 1.300.000</h4>
-                    <h4 class="property-title">Property title</h4>
-                    <p class="property-location">Location</p>
-                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
-                </div>
-            </div>
-
-            <div class="recent-card">
-                <p class="property-tag">Nuevo</p>
-                <img class="like-btn" src="./images/heart-svgrepo-com.svg" alt="">
-                <img src="https://placehold.co/470x250" alt="">
-                <div class="card-data">
-                    <h4 class="property-price">AR$ 1.300.000</h4>
-                    <h4 class="property-title">Property title</h4>
-                    <p class="property-location">Location</p>
-                    <p class="property-caracteristics">Sizes- Doms - Bathrooms</p>
-                </div>
-            </div>
-
-            </div>
+            <div
+                class="recent-card-container"
+                data-recent-properties
+                role="region"
+                aria-label="Propiedades recientes"
+                aria-roledescription="carrusel"
+                tabindex="0"
+            ></div>
+            <p class="recent-properties-status" data-recent-properties-status role="status" aria-live="polite">
+                Cargando propiedades recientes...
+            </p>
         </div>
     </section>
 
@@ -488,6 +425,8 @@
         </div>
     </footer>
 
+    <script src="supabase-config.js" defer></script>
+    <script src="supabase-client.js" defer></script>
     <script src="index.js" defer></script>
 </body>
 </html>
