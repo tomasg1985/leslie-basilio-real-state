@@ -31,6 +31,25 @@ function getErrorMessage(error) {
         : message;
 }
 
+function updateDashboardStats(properties) {
+    const counts = {
+        total: properties.length,
+        published: properties.filter((property) => property.status === 'published').length,
+        drafts: properties.filter((property) => property.status === 'draft').length,
+        images: properties.reduce(
+            (total, property) => total + (Array.isArray(property.property_images) ? property.property_images.length : 0),
+            0
+        )
+    };
+
+    Object.entries(counts).forEach(([key, count]) => {
+        const element = document.querySelector(`[data-stat-${key}]`);
+        if (element instanceof HTMLElement) {
+            element.textContent = String(count);
+        }
+    });
+}
+
 function showLogin() {
     if (loginPanel instanceof HTMLElement) {
         loginPanel.hidden = false;
@@ -92,6 +111,8 @@ function fillPropertyForm(property) {
     propertyForm.elements.namedItem('id').value = property.id;
     propertyForm.elements.namedItem('operation').value = property.operation;
     propertyForm.elements.namedItem('status').value = property.status;
+    propertyForm.elements.namedItem('apt_credit').checked = property.apt_credit === true;
+    propertyForm.elements.namedItem('is_temporary').checked = property.is_temporary === true;
     propertyForm.elements.namedItem('category').value = property.category;
     propertyForm.elements.namedItem('type').value = property.type;
     propertyForm.elements.namedItem('title').value = property.title;
@@ -128,6 +149,7 @@ async function loadProperties() {
         throw new Error('Supabase devolvió una lista de propiedades no válida.');
     }
 
+    updateDashboardStats(data);
     propertyList.replaceChildren();
     if (data.length === 0) {
         const emptyItem = document.createElement('li');
@@ -303,6 +325,8 @@ async function importCurrentProperties() {
                         location: String(property.location),
                         details: typeof property.details === 'string' ? property.details : '',
                         amenities: [],
+                        apt_credit: false,
+                        is_temporary: false,
                         status: 'published'
                     });
                 });
@@ -369,6 +393,8 @@ if (propertyForm instanceof HTMLFormElement) {
                 location: String(formData.get('location')).trim(),
                 details: String(formData.get('details') || '').trim(),
                 description: String(formData.get('description') || '').trim(),
+                apt_credit: formData.get('apt_credit') === 'on',
+                is_temporary: formData.get('operation') === 'rent' && formData.get('is_temporary') === 'on',
                 amenities: String(formData.get('amenities') || '')
                     .split(/\r?\n/)
                     .map((amenity) => amenity.trim())

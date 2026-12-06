@@ -7,129 +7,206 @@
     <link rel="stylesheet" href="./admin.css">
 </head>
 <body>
-    <main class="admin-shell">
-        <header class="admin-header">
-            <div>
-                <p class="eyebrow">Leslie Basilio · Administración</p>
-                <h1>Propiedades</h1>
+    <div class="admin-app">
+        <aside class="admin-sidebar">
+            <a class="brand-lockup" href="../index.html" aria-label="Leslie Basilio, sitio público">
+                <span class="brand-monogram">LB</span>
+                <span class="brand-copy">
+                    <strong>Leslie Basilio</strong>
+                    <small>Negocios inmobiliarios</small>
+                </span>
+            </a>
+            <div class="sidebar-section-label">GESTIÓN</div>
+            <nav class="sidebar-nav" aria-label="Navegación de administración">
+                <a class="sidebar-link is-active" href="#property-list">
+                    <span class="sidebar-icon" aria-hidden="true">▦</span>
+                    Propiedades
+                </a>
+                <a class="sidebar-link" href="../index.html">
+                    <span class="sidebar-icon" aria-hidden="true">↗</span>
+                    Ver sitio público
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-status-dot" aria-hidden="true"></span>
+                <span>Panel privado</span>
             </div>
-            <a class="button button-secondary" href="../index.html">Volver al sitio</a>
-        </header>
+        </aside>
 
-        <section class="panel login-panel" data-login-panel>
-            <h2>Ingresar</h2>
-            <p>Usá la cuenta administradora creada en Supabase Auth.</p>
-            <form data-login-form>
-                <label>
-                    Correo electrónico
-                    <input type="email" name="email" autocomplete="username" required>
-                </label>
-                <label>
-                    Contraseña
-                    <input type="password" name="password" autocomplete="current-password" required>
-                </label>
-                <button class="button button-primary" type="submit">Iniciar sesión</button>
-            </form>
-            <p class="status-message" data-login-status role="status" aria-live="polite"></p>
-        </section>
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="breadcrumb"><span>Administración</span><span aria-hidden="true">/</span><strong>Propiedades</strong></div>
+                <span class="secure-label"><span aria-hidden="true">●</span> Acceso restringido</span>
+            </header>
 
-        <section data-dashboard hidden>
-            <div class="dashboard-toolbar">
-                <p>Los cambios se guardan en Supabase y se reflejan en el sitio público.</p>
-                <div class="toolbar-actions">
-                    <button class="button button-secondary" type="button" data-import-properties>Importar datos actuales</button>
-                    <button class="button button-secondary" type="button" data-logout>Cerrar sesión</button>
-                </div>
-            </div>
-            <p class="status-message" data-admin-status role="status" aria-live="polite"></p>
-            <p class="setup-notice">
-                Para autorizar esta cuenta, agregá su UUID de Auth a <code>public.admin_users</code> desde SQL Editor.
-                Si la lista aparece vacía, verificá ese permiso.
-            </p>
-
-            <div class="admin-layout">
-                <aside class="panel property-list-panel">
-                    <div class="panel-heading">
-                        <h2>Listado</h2>
-                        <button class="button button-primary" type="button" data-new-property>Nueva propiedad</button>
+            <div class="admin-content">
+                <section class="login-panel" data-login-panel>
+                    <div class="login-intro">
+                        <span class="login-icon" aria-hidden="true">LB</span>
+                        <p class="eyebrow">Área privada</p>
+                        <h1>Bienvenido/a</h1>
+                        <p>Ingresá para administrar las propiedades de Leslie Basilio.</p>
                     </div>
-                    <ul class="property-list" data-property-list></ul>
-                </aside>
-
-                <section class="panel editor-panel">
-                    <h2 data-form-heading>Nueva propiedad</h2>
-                    <form data-property-form>
-                        <input type="hidden" name="id">
-                        <div class="form-grid">
-                            <label>
-                                Operación
-                                <select name="operation" required>
-                                    <option value="sale">Venta</option>
-                                    <option value="rent">Alquiler</option>
-                                </select>
-                            </label>
-                            <label>
-                                Estado
-                                <select name="status" required>
-                                    <option value="draft">Borrador</option>
-                                    <option value="published">Publicado</option>
-                                    <option value="archived">Archivado</option>
-                                </select>
-                            </label>
-                            <label>
-                                Categoría
-                                <input name="category" list="property-categories" required>
-                                <datalist id="property-categories">
-                                    <option value="Casas"></option>
-                                    <option value="Departamentos"></option>
-                                    <option value="Terrenos"></option>
-                                    <option value="Locales"></option>
-                                    <option value="Cocheras"></option>
-                                </datalist>
-                            </label>
-                            <label>
-                                Tipo
-                                <input name="type" required>
-                            </label>
-                            <label class="form-grid-wide">
-                                Título
-                                <input name="title" required>
-                            </label>
-                            <label>
-                                Precio
-                                <input name="price" placeholder="USD 120.000" required>
-                            </label>
-                            <label>
-                                Ubicación
-                                <input name="location" required>
-                            </label>
-                            <label class="form-grid-wide">
-                                Características
-                                <input name="details" placeholder="2 dormitorios · 1 baño · 68 m²">
-                            </label>
-                            <label class="form-grid-wide">
-                                Descripción
-                                <textarea name="description" rows="5"></textarea>
-                            </label>
-                            <label class="form-grid-wide">
-                                Amenities y equipamiento (uno por línea)
-                                <textarea name="amenities" rows="4" placeholder="Pileta&#10;Parrilla&#10;Aire acondicionado"></textarea>
-                            </label>
-                            <label class="form-grid-wide">
-                                Fotos (JPEG, PNG o WebP; máximo 10 MB por archivo)
-                                <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-                            </label>
-                        </div>
-                        <div class="existing-images" data-existing-images></div>
-                        <div class="form-actions">
-                            <button class="button button-primary" type="submit">Guardar propiedad</button>
-                            <button class="button button-secondary" type="button" data-cancel-edit>Limpiar</button>
-                        </div>
+                    <form data-login-form>
+                        <label>
+                            Correo electrónico
+                            <input type="email" name="email" autocomplete="username" placeholder="nombre@correo.com" required>
+                        </label>
+                        <label>
+                            Contraseña
+                            <input type="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+                        </label>
+                        <button class="button button-primary" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
                     </form>
+                    <p class="status-message" data-login-status role="status" aria-live="polite"></p>
+                    <p class="login-footnote">Acceso exclusivo para usuarios autorizados.</p>
+                </section>
+
+                <section data-dashboard hidden>
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">PANEL DE GESTIÓN</p>
+                            <h1>Administrá tus propiedades</h1>
+                            <p class="page-description">Actualizá publicaciones, fotos y detalles desde un solo lugar.</p>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button class="button button-secondary" type="button" data-import-properties>
+                                <span aria-hidden="true">↥</span> Importar datos actuales
+                            </button>
+                            <button class="button button-primary" type="button" data-new-property>
+                                <span aria-hidden="true">＋</span> Nueva propiedad
+                            </button>
+                            <button class="button button-quiet" type="button" data-logout>Cerrar sesión</button>
+                        </div>
+                    </div>
+
+                    <p class="status-message" data-admin-status role="status" aria-live="polite"></p>
+                    <p class="setup-notice">
+                        <span class="notice-icon" aria-hidden="true">✓</span>
+                        Acceso protegido: solo las cuentas autorizadas en <code>public.admin_users</code> pueden modificar publicaciones.
+                    </p>
+
+                    <div class="dashboard-stats" aria-label="Resumen de propiedades">
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-red" aria-hidden="true">⌂</span>
+                            <div><p>Total de propiedades</p><strong data-stat-total>0</strong></div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-green" aria-hidden="true">✓</span>
+                            <div><p>Publicadas</p><strong data-stat-published>0</strong></div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-amber" aria-hidden="true">◷</span>
+                            <div><p>Borradores</p><strong data-stat-drafts>0</strong></div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-blue" aria-hidden="true">▧</span>
+                            <div><p>Fotos cargadas</p><strong data-stat-images>0</strong></div>
+                        </article>
+                    </div>
+
+                    <div class="admin-layout">
+                        <section class="panel property-list-panel" id="property-list">
+                            <div class="panel-heading">
+                                <div>
+                                    <p class="section-kicker">INVENTARIO</p>
+                                    <h2>Propiedades</h2>
+                                </div>
+                                <span class="list-caption">Seleccioná una para editar</span>
+                            </div>
+                            <ul class="property-list" data-property-list></ul>
+                        </section>
+
+                        <section class="panel editor-panel">
+                            <div class="editor-heading">
+                                <div>
+                                    <p class="section-kicker">DETALLES DE PUBLICACIÓN</p>
+                                    <h2 data-form-heading>Nueva propiedad</h2>
+                                </div>
+                                <span class="editor-step">01 <span>/</span> 01</span>
+                            </div>
+                            <form data-property-form>
+                                <input type="hidden" name="id">
+                                <div class="form-grid">
+                                    <label>
+                                        Operación
+                                        <select name="operation" required>
+                                            <option value="sale">Venta</option>
+                                            <option value="rent">Alquiler</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        Estado de publicación
+                                        <select name="status" required>
+                                            <option value="draft">Borrador</option>
+                                            <option value="published">Publicado</option>
+                                            <option value="archived">Archivado</option>
+                                        </select>
+                                    </label>
+                                    <label class="checkbox-field">
+                                        <input name="apt_credit" type="checkbox">
+                                        <span><strong>Apto crédito</strong><small>Acepta financiación hipotecaria</small></span>
+                                    </label>
+                                    <label class="checkbox-field">
+                                        <input name="is_temporary" type="checkbox">
+                                        <span><strong>Alquiler temporario</strong><small>Disponible por estadías temporales</small></span>
+                                    </label>
+                                    <label>
+                                        Categoría
+                                        <input name="category" list="property-categories" placeholder="Ej. Departamentos" required>
+                                        <datalist id="property-categories">
+                                            <option value="Casas"></option>
+                                            <option value="Departamentos"></option>
+                                            <option value="Terrenos"></option>
+                                            <option value="Locales"></option>
+                                            <option value="Cocheras"></option>
+                                        </datalist>
+                                    </label>
+                                    <label>
+                                        Tipo de propiedad
+                                        <input name="type" placeholder="Ej. Departamento" required>
+                                    </label>
+                                    <label class="form-grid-wide">
+                                        Título de publicación
+                                        <input name="title" placeholder="Ej. Departamento luminoso en el centro" required>
+                                    </label>
+                                    <label>
+                                        Precio
+                                        <input name="price" placeholder="USD 120.000" required>
+                                    </label>
+                                    <label>
+                                        Ubicación
+                                        <input name="location" placeholder="Ciudad, barrio o zona" required>
+                                    </label>
+                                    <label class="form-grid-wide">
+                                        Características principales
+                                        <input name="details" placeholder="2 dormitorios · 1 baño · 68 m²">
+                                    </label>
+                                    <label class="form-grid-wide">
+                                        Descripción
+                                        <textarea name="description" rows="5" placeholder="Contá qué hace especial a esta propiedad..."></textarea>
+                                    </label>
+                                    <label class="form-grid-wide">
+                                        Amenities y equipamiento <span class="label-hint">Uno por línea</span>
+                                        <textarea name="amenities" rows="4" placeholder="Pileta&#10;Parrilla&#10;Aire acondicionado"></textarea>
+                                    </label>
+                                    <label class="form-grid-wide upload-field">
+                                        Fotos de la propiedad <span class="label-hint">JPEG, PNG o WebP · máximo 10 MB por foto</span>
+                                        <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                                    </label>
+                                </div>
+                                <div class="existing-images" data-existing-images></div>
+                                <div class="form-actions">
+                                    <button class="button button-primary" type="submit">Guardar propiedad <span aria-hidden="true">→</span></button>
+                                    <button class="button button-secondary" type="button" data-cancel-edit>Limpiar formulario</button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
                 </section>
             </div>
-        </section>
-    </main>
+        </main>
+    </div>
 
     <script src="../supabase-config.js" defer></script>
     <script src="../supabase-client.js" defer></script>

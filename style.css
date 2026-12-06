@@ -193,11 +193,21 @@ header{
     font-size: 12px;
     font-weight: 700;
     color: var(--color-brand-deep);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
-.credit-btn:hover{
+.credit-btn:hover,
+.credit-btn[aria-pressed="true"]{
     background-color: var(--color-brand-deep);
     color: var(--color-brand-soft);
+}
+
+.hero-search-status{
+    margin: 10px 0 0;
+    color: var(--color-surface);
+    font-size: 14px;
+    text-align: left;
 }
 
 .custom-select{

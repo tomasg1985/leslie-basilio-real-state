@@ -353,6 +353,114 @@ document.addEventListener('click', (event) => {
     });
 });
 
+const heroSearchForm = document.querySelector('#hero-search-form');
+const aptCreditSearchButton = document.querySelector('[data-apt-credit-filter]');
+const heroSearchStatus = document.querySelector('[data-hero-search-status]');
+
+if (aptCreditSearchButton instanceof HTMLButtonElement) {
+    aptCreditSearchButton.addEventListener('click', () => {
+        const isSelected = aptCreditSearchButton.getAttribute('aria-pressed') !== 'true';
+        aptCreditSearchButton.setAttribute('aria-pressed', String(isSelected));
+    });
+}
+
+if (heroSearchForm instanceof HTMLFormElement) {
+    heroSearchForm.addEventListener('change', () => {
+        if (heroSearchStatus instanceof HTMLElement) {
+            heroSearchStatus.hidden = true;
+        }
+    });
+
+    heroSearchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const operation = heroSearchForm.querySelector('#operation-filter')?.value;
+        if (!['buy', 'rent', 'temporary'].includes(operation)) {
+            if (heroSearchStatus instanceof HTMLElement) {
+                heroSearchStatus.textContent = 'Elegí si querés comprar o alquilar para ver las propiedades disponibles.';
+                heroSearchStatus.hidden = false;
+            }
+            const operationSelect = heroSearchForm.querySelector('#operation-filter');
+            if (operationSelect instanceof HTMLSelectElement) {
+                operationSelect.parentElement?.querySelector('.custom-select-trigger')?.focus();
+            }
+            return;
+        }
+
+        const parameters = new URLSearchParams();
+        const location = heroSearchForm.querySelector('[name="location"]')?.value.trim();
+        const minimumPrice = heroSearchForm.querySelector('[name="price-min"]')?.value;
+        const maximumPrice = heroSearchForm.querySelector('[name="price-max"]')?.value;
+        const selectedCurrency = heroSearchForm.querySelector('[data-currency].is-selected')?.dataset.currency;
+        const selectedRoomFilters = Array.from(heroSearchForm.querySelectorAll('[data-room-group].is-selected'));
+        const propertyTypes = Array.from(heroSearchForm.querySelectorAll('[data-property-category]:checked'));
+        const garages = heroSearchForm.querySelector('[name="garages"]')?.value;
+        const pool = heroSearchForm.querySelector('[name="pool"]')?.value;
+        const pets = heroSearchForm.querySelector('[name="pets"]')?.value;
+        const surfaceMinimum = heroSearchForm.querySelector('[name="surface-min"]')?.value;
+        const surfaceMaximum = heroSearchForm.querySelector('[name="surface-max"]')?.value;
+        const surfaceType = heroSearchForm.querySelector('[name="surface-type"]:checked')?.value;
+
+        if (
+            (minimumPrice && maximumPrice && Number(minimumPrice) > Number(maximumPrice))
+            || (surfaceMinimum && surfaceMaximum && Number(surfaceMinimum) > Number(surfaceMaximum))
+        ) {
+            if (heroSearchStatus instanceof HTMLElement) {
+                heroSearchStatus.textContent = 'Revisá los rangos: el mínimo no puede superar al máximo.';
+                heroSearchStatus.hidden = false;
+            }
+            return;
+        }
+
+        if (location) {
+            parameters.set('location', location);
+        }
+        if (minimumPrice) {
+            parameters.set('minPrice', minimumPrice);
+        }
+        if (maximumPrice) {
+            parameters.set('maxPrice', maximumPrice);
+        }
+        if (minimumPrice || maximumPrice) {
+            parameters.set('currency', selectedCurrency || 'USD');
+        }
+        selectedRoomFilters.forEach((button) => {
+            const value = button.dataset.roomValue;
+            if (value && value !== 'any') {
+                parameters.set(button.dataset.roomGroup, value);
+            }
+        });
+        propertyTypes.forEach((input) => parameters.append('type', input.value));
+        if (garages) {
+            parameters.set('garages', garages);
+        }
+        if (pool) {
+            parameters.set('pool', pool);
+        }
+        if (pets) {
+            parameters.set('pets', pets);
+        }
+        if (surfaceMinimum) {
+            parameters.set('surfaceMin', surfaceMinimum);
+        }
+        if (surfaceMaximum) {
+            parameters.set('surfaceMax', surfaceMaximum);
+        }
+        if (surfaceType) {
+            parameters.set('surfaceType', surfaceType);
+        }
+        if (aptCreditSearchButton instanceof HTMLButtonElement
+            && aptCreditSearchButton.getAttribute('aria-pressed') === 'true') {
+            parameters.set('aptCredit', 'true');
+        }
+        if (operation === 'temporary') {
+            parameters.set('temporary', 'true');
+        }
+
+        const destination = operation === 'buy' ? './sell.html' : './rent.html';
+        window.location.assign(`${destination}?${parameters.toString()}`);
+    });
+}
+
 const gallery = document.querySelector('.recent-card-container');
 const galleryButtons = document.querySelectorAll('.gallery-arrow');
 const updatePropertyGalleryButtons = () => {
@@ -401,6 +509,14 @@ if (gallery instanceof HTMLElement && galleryButtons.length > 0) {
 function getPropertyDetailsUrl(propertyId) {
     const params = new URLSearchParams({ id: propertyId });
     return `./property-details.html?${params.toString()}`;
+}
+
+function normalizeSearchValue(value) {
+    return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('es-AR')
+        .trim();
 }
 
 function getPropertyPrimaryImageUrl(supabase, property, placeholder = 'https://placehold.co/470x250') {
@@ -546,8 +662,13 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
         card.dataset.propertyCategory = category;
         card.dataset.propertyType = property.type;
+        card.dataset.propertyTitle = property.title;
+        card.dataset.propertyLocation = property.location;
+        card.dataset.aptCredit = property.apt_credit ? 'yes' : 'no';
+        card.dataset.temporary = property.is_temporary ? 'yes' : 'no';
         const propertyDetails = typeof property.details === 'string' ? property.details : '';
         const priceMatch = property.price.match(/[\d.]+/);
+        const normalizedPrice = normalizeSearchValue(property.price);
         const bedrooms = propertyDetails.match(/(\d+)\s*dormitorios?/i);
         const bathrooms = propertyDetails.match(/(\d+)\s*baños?/i);
         const rooms = propertyDetails.match(/(\d+)\s*ambientes?/i);
@@ -557,7 +678,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
             : ['Casas', 'Departamentos'].includes(category) ? 1 : 0;
         const residentialCategory = ['Casas', 'Departamentos'].includes(category);
         card.dataset.price = priceMatch ? priceMatch[0].replace(/\./g, '') : '';
-        card.dataset.currency = property.price.startsWith('USD') ? 'USD' : '';
+        card.dataset.currency = /\b(?:ars|pesos?)\b/.test(normalizedPrice) ? 'ARS' : priceMatch ? 'USD' : '';
         card.dataset.rooms = rooms ? rooms[1] : bedrooms ? String(Number(bedrooms[1]) + 1) : '';
         card.dataset.bedrooms = bedrooms ? bedrooms[1] : '';
         card.dataset.bathrooms = bathrooms ? bathrooms[1] : '';
@@ -619,6 +740,79 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
     const sidebarContainer = document.querySelector('.sidebar-container');
     const mobileFilterToggle = document.querySelector('[data-mobile-filter-toggle]');
     const mobileFilterToggleLabel = document.querySelector('[data-mobile-filter-toggle-label]');
+    const heroSearchParams = new URLSearchParams(window.location.search);
+    let listingSearchLocation = normalizeSearchValue(heroSearchParams.get('location'));
+    const creditFilterCheckbox = document.querySelector('[data-sidebar-apt-credit]');
+    const temporaryFilterCheckbox = document.querySelector('[data-sidebar-temporary]');
+
+    const setSidebarSelectFromSearch = (filterName, parameterName) => {
+        const field = document.querySelector(`[data-sidebar-filter="${filterName}"]`);
+        const value = heroSearchParams.get(parameterName);
+        if (
+            (field instanceof HTMLSelectElement || field instanceof HTMLInputElement)
+            && value !== null
+            && (!(field instanceof HTMLSelectElement) || Array.from(field.options).some((option) => option.value === value))
+        ) {
+            field.value = value;
+        }
+    };
+
+    setSidebarSelectFromSearch('price-min', 'minPrice');
+    setSidebarSelectFromSearch('price-max', 'maxPrice');
+    setSidebarSelectFromSearch('garages', 'garages');
+    setSidebarSelectFromSearch('pool', 'pool');
+    setSidebarSelectFromSearch('pets', 'pets');
+    setSidebarSelectFromSearch('surface-min', 'surfaceMin');
+    setSidebarSelectFromSearch('surface-max', 'surfaceMax');
+
+    const requestedCurrency = heroSearchParams.get('currency');
+    if (requestedCurrency) {
+        currencyButtons.forEach((button) => {
+            const isSelected = button.dataset.sidebarCurrency === requestedCurrency;
+            button.classList.toggle('is-selected', isSelected);
+            button.setAttribute('aria-pressed', String(isSelected));
+        });
+    }
+
+    ['rooms', 'bedrooms', 'bathrooms'].forEach((groupName) => {
+        const requestedValue = heroSearchParams.get(groupName);
+        if (!requestedValue) {
+            return;
+        }
+        roomFilterButtons
+            .filter((button) => button.dataset.sidebarRoomGroup === groupName)
+            .forEach((button) => {
+                const isSelected = button.dataset.sidebarRoomValue === requestedValue;
+                button.classList.toggle('is-selected', isSelected);
+                button.setAttribute('aria-pressed', String(isSelected));
+            });
+    });
+
+    const requestedTypes = heroSearchParams.getAll('type').map(normalizeSearchValue);
+    propertyTypeFilters.forEach((checkbox) => {
+        const propertyType = checkbox.dataset.filterType;
+        if (!(checkbox instanceof HTMLInputElement) || !propertyType) {
+            return;
+        }
+        const normalizedType = normalizeSearchValue(propertyType);
+        checkbox.checked = requestedTypes.some((type) =>
+            normalizedType === type || normalizedType.startsWith(type)
+        );
+    });
+
+    if (creditFilterCheckbox instanceof HTMLInputElement) {
+        creditFilterCheckbox.checked = heroSearchParams.get('aptCredit') === 'true';
+    }
+    if (temporaryFilterCheckbox instanceof HTMLInputElement) {
+        temporaryFilterCheckbox.checked = heroSearchParams.get('temporary') === 'true';
+    }
+
+    const requestedSurfaceType = heroSearchParams.get('surfaceType');
+    if (requestedSurfaceType) {
+        surfaceTypeInputs.forEach((input) => {
+            input.checked = input.value === requestedSurfaceType;
+        });
+    }
 
     const updateResponsiveSidebar = () => {
         if (!(sidebarContainer instanceof HTMLElement) || !(mobileFilterToggle instanceof HTMLButtonElement)) {
@@ -683,10 +877,10 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
     const applyBuyFilters = () => {
         const selectedCategories = propertyTypeFilters
             .filter((checkbox) => checkbox instanceof HTMLInputElement && checkbox.checked && checkbox.dataset.filterCategory)
-            .map((checkbox) => checkbox.dataset.filterCategory);
+            .map((checkbox) => normalizeSearchValue(checkbox.dataset.filterCategory));
         const selectedTypes = propertyTypeFilters
             .filter((checkbox) => checkbox instanceof HTMLInputElement && checkbox.checked && checkbox.dataset.filterType)
-            .map((checkbox) => checkbox.dataset.filterType);
+            .map((checkbox) => normalizeSearchValue(checkbox.dataset.filterType));
         const hasTypeFilter = selectedCategories.length > 0 || selectedTypes.length > 0;
         const minPriceValue = document.querySelector('[data-sidebar-filter="price-min"]')?.value || '';
         const maxPriceValue = document.querySelector('[data-sidebar-filter="price-max"]')?.value || '';
@@ -703,12 +897,14 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         const surfaceMinValue = document.querySelector('[data-sidebar-filter="surface-min"]')?.value || '';
         const surfaceMaxValue = document.querySelector('[data-sidebar-filter="surface-max"]')?.value || '';
         const surfaceType = surfaceTypeInputs.find((input) => input.checked)?.value || 'covered';
+        const hasCreditFilter = creditFilterCheckbox instanceof HTMLInputElement && creditFilterCheckbox.checked;
+        const hasTemporaryFilter = temporaryFilterCheckbox instanceof HTMLInputElement && temporaryFilterCheckbox.checked;
         let visibleCount = 0;
 
         propertyCards.forEach((card) => {
             const matchesPropertyType = !hasTypeFilter
-                || selectedCategories.includes(card.dataset.propertyCategory)
-                || selectedTypes.includes(card.dataset.propertyType);
+                || selectedCategories.includes(normalizeSearchValue(card.dataset.propertyCategory))
+                || selectedTypes.includes(normalizeSearchValue(card.dataset.propertyType));
             const price = Number(card.dataset.price);
             const matchesPrice = !hasPriceFilter || (
                 card.dataset.currency === selectedCurrency
@@ -731,13 +927,20 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
                 && (!surfaceMinValue || surface >= Number(surfaceMinValue))
                 && (!surfaceMaxValue || surface <= Number(surfaceMaxValue))
             );
+            const searchableText = normalizeSearchValue(`${card.dataset.propertyLocation} ${card.dataset.propertyTitle}`);
+            const matchesLocation = !listingSearchLocation || searchableText.includes(listingSearchLocation);
+            const matchesCredit = !hasCreditFilter || card.dataset.aptCredit === 'yes';
+            const matchesTemporary = !hasTemporaryFilter || card.dataset.temporary === 'yes';
             const isVisible = matchesPropertyType
                 && matchesPrice
                 && matchesRooms
                 && matchesGarages
                 && matchesPool
                 && matchesPets
-                && matchesSurface;
+                && matchesSurface
+                && matchesLocation
+                && matchesCredit
+                && matchesTemporary;
             card.hidden = !isVisible;
             visibleCount += Number(isVisible);
         });
@@ -751,6 +954,11 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
     };
 
     propertyTypeFilters.forEach((checkbox) => checkbox.addEventListener('change', applyBuyFilters));
+    [creditFilterCheckbox, temporaryFilterCheckbox].forEach((checkbox) => {
+        if (checkbox instanceof HTMLInputElement) {
+            checkbox.addEventListener('change', applyBuyFilters);
+        }
+    });
 
     accordionButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -799,6 +1007,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
 
     if (resetFilterButton instanceof HTMLButtonElement) {
         resetFilterButton.addEventListener('click', () => {
+            listingSearchLocation = '';
             propertyTypeFilters.forEach((checkbox) => {
                 if (checkbox instanceof HTMLInputElement) {
                     checkbox.checked = false;
@@ -819,6 +1028,11 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
             });
             surfaceTypeInputs.forEach((input) => {
                 input.checked = input.value === 'covered';
+            });
+            [creditFilterCheckbox, temporaryFilterCheckbox].forEach((checkbox) => {
+                if (checkbox instanceof HTMLInputElement) {
+                    checkbox.checked = false;
+                }
             });
             applyBuyFilters();
         });

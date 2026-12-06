@@ -47,12 +47,10 @@
                     ¿A dónde te querés mudar?
                 </h1>
 
-                <main class="search-section">
+                <form class="search-section" id="hero-search-form">
                     <div class="search-container">
-                        <input class="search-input" type="search" name="" id="" placeholder="Dirección, barrio, zona, codigo postal">
-                        <a href="#">
-                            <input class="credit-btn" type="button" value="Apto crédito">
-                        </a>
+                        <input class="search-input" type="search" name="location" id="location-filter" placeholder="Dirección, barrio, zona, código postal" autocomplete="off">
+                        <button class="credit-btn" type="button" data-apt-credit-filter aria-pressed="false">Apto crédito</button>
 
                         <select class="options" id="operation-filter" data-filter="operation">
                             <option value="" selected>Operación</option>
@@ -241,7 +239,8 @@
                         <input class="search-btn" type="submit" value="Buscar">
 
                     </div>
-                </main>
+                </form>
+                <p class="hero-search-status" data-hero-search-status role="status" aria-live="polite" hidden></p>
             </div>
         </section>
 

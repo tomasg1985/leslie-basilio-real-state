@@ -15,10 +15,17 @@ create table if not exists public.properties (
     details text not null default '',
     amenities jsonb not null default '[]'::jsonb check (jsonb_typeof(amenities) = 'array'),
     status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
+    apt_credit boolean not null default false,
+    is_temporary boolean not null default false,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (operation, category, title)
 );
+
+alter table public.properties
+    add column if not exists apt_credit boolean not null default false;
+alter table public.properties
+    add column if not exists is_temporary boolean not null default false;
 
 create index if not exists properties_public_listings_idx
     on public.properties (operation, status, category, created_at desc);
