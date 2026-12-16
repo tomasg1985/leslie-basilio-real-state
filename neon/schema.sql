@@ -6,16 +6,31 @@ create table if not exists public.properties (
     title text not null,
     description text not null default '',
     price text not null,
+    price_currency text not null default 'USD' check (price_currency in ('USD', 'ARS')),
     location text not null,
     details text not null default '',
     amenities jsonb not null default '[]'::jsonb check (jsonb_typeof(amenities) = 'array'),
     status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
+    availability_status text not null default 'available'
+        check (availability_status in ('available', 'reserved', 'sold', 'rented')),
+    is_revalued boolean not null default false,
     apt_credit boolean not null default false,
     is_temporary boolean not null default false,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (operation, category, title)
 );
+
+alter table public.properties
+    add column if not exists price_currency text not null default 'USD'
+        check (price_currency in ('USD', 'ARS')),
+    add column if not exists availability_status text not null default 'available'
+        check (availability_status in ('available', 'reserved', 'sold', 'rented')),
+    add column if not exists is_revalued boolean not null default false;
+
+update public.properties
+set price_currency = 'ARS'
+where price ~* '^(ARS|pesos?)([[:space:]]|$)';
 
 create table if not exists public.admin_users (
     user_id uuid primary key,

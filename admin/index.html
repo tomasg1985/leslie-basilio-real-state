@@ -172,7 +172,27 @@
                                     </label>
                                     <label>
                                         Precio
-                                        <input name="price" placeholder="USD 120.000" required>
+                                        <input name="price_amount" placeholder="120.000 o Consultar" required>
+                                    </label>
+                                    <label>
+                                        Moneda
+                                        <select name="price_currency" required>
+                                            <option value="USD">Dólares (USD)</option>
+                                            <option value="ARS">Pesos argentinos (ARS)</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        Estado de la propiedad
+                                        <select name="availability_status" required>
+                                            <option value="available">Disponible</option>
+                                            <option value="reserved">Reservada</option>
+                                            <option value="sold">Vendida</option>
+                                            <option value="rented">Alquilada</option>
+                                        </select>
+                                    </label>
+                                    <label class="checkbox-field">
+                                        <input name="is_revalued" type="checkbox">
+                                        <span><strong>Propiedad retasada</strong><small>Mostrar etiqueta en la tarjeta</small></span>
                                     </label>
                                     <label>
                                         Ubicación

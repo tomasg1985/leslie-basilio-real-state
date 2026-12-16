@@ -542,6 +542,35 @@ function getPropertyPrimaryImageUrl(property, placeholder = 'https://placehold.c
 const recentPropertiesContainer = document.querySelector('[data-recent-properties]');
 const recentPropertiesStatus = document.querySelector('[data-recent-properties-status]');
 
+function createPropertyBadges(property) {
+    const labels = {
+        available: 'Disponible',
+        reserved: 'Reservada',
+        sold: 'Vendida',
+        rented: 'Alquilada'
+    };
+    const availability = labels[property.availability_status];
+    if (!availability && property.is_revalued !== true) {
+        return null;
+    }
+
+    const badges = document.createElement('div');
+    badges.className = 'property-card-badges';
+    if (availability) {
+        const statusBadge = document.createElement('span');
+        statusBadge.className = `property-status-badge is-${property.availability_status}`;
+        statusBadge.textContent = availability;
+        badges.appendChild(statusBadge);
+    }
+    if (property.is_revalued === true) {
+        const revaluedBadge = document.createElement('span');
+        revaluedBadge.className = 'property-revalued-badge';
+        revaluedBadge.textContent = 'Retasada';
+        badges.appendChild(revaluedBadge);
+    }
+    return badges;
+}
+
 if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus instanceof HTMLElement) {
     (async () => {
         try {
@@ -564,6 +593,7 @@ if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus i
                 const title = document.createElement('h4');
                 const location = document.createElement('p');
                 const details = document.createElement('p');
+                const badges = createPropertyBadges(property);
                 card.className = 'recent-card recent-card-link';
                 card.href = getPropertyDetailsUrl(property.id);
                 card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
@@ -585,7 +615,11 @@ if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus i
                 details.className = 'property-caracteristics';
                 details.textContent = property.details || '';
                 content.append(price, title, location, details);
-                card.append(type, likeButton, image, content);
+                card.append(type, likeButton, image);
+                if (badges) {
+                    card.appendChild(badges);
+                }
+                card.appendChild(content);
                 return card;
             });
 
@@ -645,6 +679,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         const title = document.createElement('h4');
         const location = document.createElement('p');
         const details = document.createElement('p');
+        const badges = createPropertyBadges(property);
 
         card.className = 'recent-card';
         card.classList.add('recent-card-link');
@@ -668,7 +703,9 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
             : ['Casas', 'Departamentos'].includes(category) ? 1 : 0;
         const residentialCategory = ['Casas', 'Departamentos'].includes(category);
         card.dataset.price = priceMatch ? priceMatch[0].replace(/\./g, '') : '';
-        card.dataset.currency = /\b(?:ars|pesos?)\b/.test(normalizedPrice) ? 'ARS' : priceMatch ? 'USD' : '';
+        card.dataset.currency = property.price_currency === 'ARS' || property.price_currency === 'USD'
+            ? property.price_currency
+            : /\b(?:ars|pesos?)\b/.test(normalizedPrice) ? 'ARS' : priceMatch ? 'USD' : '';
         card.dataset.rooms = rooms ? rooms[1] : bedrooms ? String(Number(bedrooms[1]) + 1) : '';
         card.dataset.bedrooms = bedrooms ? bedrooms[1] : '';
         card.dataset.bathrooms = bathrooms ? bathrooms[1] : '';
@@ -695,7 +732,11 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         details.className = 'property-caracteristics';
         details.textContent = propertyDetails;
         cardData.append(price, title, location, details);
-        card.append(tag, likeButton, image, cardData);
+        card.append(tag, likeButton, image);
+        if (badges) {
+            card.appendChild(badges);
+        }
+        card.appendChild(cardData);
 
         return card;
     };
@@ -1274,6 +1315,7 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 const title = document.createElement('h5');
                 const propertyLocation = document.createElement('p');
                 const details = document.createElement('p');
+                const badges = createPropertyBadges(property);
 
                 card.className = 'recent-card recent-card-link';
                 card.href = getPropertyDetailsUrl(property.id);
@@ -1293,7 +1335,11 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 details.className = 'property-caracteristics';
                 details.textContent = property.details || '';
                 content.append(price, title, propertyLocation, details);
-                card.append(type, image, content);
+                card.append(type, image);
+                if (badges) {
+                    card.appendChild(badges);
+                }
+                card.appendChild(content);
 
                 return card;
             });

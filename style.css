@@ -1029,6 +1029,44 @@ header{
     font-weight: 600;
 }
 
+.property-card-badges{
+    position: absolute;
+    z-index: 1;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.property-status-badge,
+.property-revalued-badge{
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: rgb(28 43 54 / 90%);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.property-status-badge.is-available{
+    background: rgb(40 116 81 / 92%);
+}
+
+.property-status-badge.is-reserved{
+    background: rgb(173 116 31 / 94%);
+}
+
+.property-status-badge.is-sold,
+.property-status-badge.is-rented{
+    background: rgb(156 46 53 / 94%);
+}
+
+.property-revalued-badge{
+    background: rgb(190 40 48 / 94%);
+}
+
 .like-btn{
     padding: 8px;
     position: absolute;

@@ -15,6 +15,13 @@ const logoutButton = document.querySelector('[data-logout]');
 let supabase;
 let currentImages = [];
 
+const availabilityLabels = {
+    available: 'Disponible',
+    reserved: 'Reservada',
+    sold: 'Vendida',
+    rented: 'Alquilada'
+};
+
 function showMessage(element, message, isSuccess = false) {
     if (!(element instanceof HTMLElement)) {
         return;
@@ -111,12 +118,17 @@ function fillPropertyForm(property) {
     propertyForm.elements.namedItem('id').value = property.id;
     propertyForm.elements.namedItem('operation').value = property.operation;
     propertyForm.elements.namedItem('status').value = property.status;
+    propertyForm.elements.namedItem('availability_status').value = property.availability_status || 'available';
     propertyForm.elements.namedItem('apt_credit').checked = property.apt_credit === true;
     propertyForm.elements.namedItem('is_temporary').checked = property.is_temporary === true;
+    propertyForm.elements.namedItem('is_revalued').checked = property.is_revalued === true;
     propertyForm.elements.namedItem('category').value = property.category;
     propertyForm.elements.namedItem('type').value = property.type;
     propertyForm.elements.namedItem('title').value = property.title;
-    propertyForm.elements.namedItem('price').value = property.price;
+    const price = String(property.price || '');
+    const legacyCurrency = /^(?:ARS|pesos?)\b/i.test(price) ? 'ARS' : 'USD';
+    propertyForm.elements.namedItem('price_currency').value = property.price_currency || legacyCurrency;
+    propertyForm.elements.namedItem('price_amount').value = price.replace(/^(?:USD|ARS|U\$S|pesos?)\s*/i, '');
     propertyForm.elements.namedItem('location').value = property.location;
     propertyForm.elements.namedItem('details').value = property.details || '';
     propertyForm.elements.namedItem('description').value = property.description || '';
@@ -164,7 +176,8 @@ async function loadProperties() {
         selectButton.type = 'button';
         selectButton.className = 'property-list-select';
         title.textContent = property.title;
-        meta.textContent = `${property.operation === 'rent' ? 'Alquiler' : 'Venta'} · ${property.status} · ${property.price}`;
+        const availability = availabilityLabels[property.availability_status] || availabilityLabels.available;
+        meta.textContent = `${property.operation === 'rent' ? 'Alquiler' : 'Venta'} · ${property.status} · ${availability} · ${property.price}`;
         selectButton.append(title, meta);
         selectButton.addEventListener('click', () => fillPropertyForm(property));
         deleteButton.type = 'button';
@@ -315,6 +328,9 @@ async function importCurrentProperties() {
                         amenities: [],
                         apt_credit: false,
                         is_temporary: false,
+                        availability_status: 'available',
+                        price_currency: /^(?:ARS|pesos?)\b/i.test(String(property.price)) ? 'ARS' : 'USD',
+                        is_revalued: false,
                         status: 'published'
                     });
                 });
@@ -365,13 +381,18 @@ if (propertyForm instanceof HTMLFormElement) {
         try {
             const formData = new FormData(propertyForm);
             const propertyId = String(formData.get('id') || '');
+            const priceAmount = String(formData.get('price_amount') || '').trim();
+            const priceCurrency = String(formData.get('price_currency'));
             const payload = {
                 operation: String(formData.get('operation')),
                 status: String(formData.get('status')),
+                availability_status: String(formData.get('availability_status')),
+                price_currency: priceCurrency,
+                is_revalued: formData.get('is_revalued') === 'on',
                 category: String(formData.get('category')).trim(),
                 type: String(formData.get('type')).trim(),
                 title: String(formData.get('title')).trim(),
-                price: String(formData.get('price')).trim(),
+                price: /^consultar$/i.test(priceAmount) ? priceAmount : `${priceCurrency} ${priceAmount}`,
                 location: String(formData.get('location')).trim(),
                 details: String(formData.get('details') || '').trim(),
                 description: String(formData.get('description') || '').trim(),
