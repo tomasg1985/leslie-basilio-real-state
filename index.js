@@ -490,12 +490,10 @@ if (gallery instanceof HTMLElement && galleryButtons.length > 0) {
                 return;
             }
 
-            const gap = Number.parseFloat(getComputedStyle(gallery).columnGap) || 0;
-            const scrollDistance = firstCard.getBoundingClientRect().width + gap;
             const direction = Number(button.dataset.galleryDirection);
 
             gallery.scrollBy({
-                left: direction * scrollDistance,
+                left: direction * gallery.clientWidth,
                 behavior: 'smooth',
             });
         });
@@ -620,7 +618,7 @@ function createPropertyBadges(property) {
 if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus instanceof HTMLElement) {
     (async () => {
         try {
-            const properties = await window.propertyApi.getProperties({ limit: 8 });
+            const properties = await window.propertyApi.getProperties({ limit: 12 });
             if (!Array.isArray(properties)) {
                 throw new Error('La API devolvió una lista de propiedades no válida.');
             }

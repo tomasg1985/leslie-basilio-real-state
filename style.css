@@ -994,7 +994,7 @@ header{
 .recent-card{
     position: relative;
     display: block;
-    flex: 0 0 calc((100% - 30px) / 3);
+    flex: 0 0 calc((100% - 75px) / 6);
     min-width: 0;
     scroll-snap-align: start;
 }
@@ -1013,8 +1013,57 @@ header{
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 47 / 25;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
+}
+
+.recent-properties-container .recent-card{
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+}
+
+.recent-properties-container .card-data{
+    padding: 8px;
+}
+
+.recent-properties-container .property-price{
+    font-size: clamp(18px, 1.5vw, 24px);
+}
+
+.recent-properties-container .property-title{
+    font-size: 15px;
+}
+
+.recent-properties-container .property-location,
+.recent-properties-container .property-caracteristics{
+    font-size: 13px;
+}
+
+.recent-properties-container .property-tag{
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+    font-size: 10px;
+}
+
+.recent-properties-container .like-btn{
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    padding: 7px;
+}
+
+.recent-properties-container .property-card-badges{
+    left: 8px;
+    top: 40px;
+}
+
+.recent-properties-container .property-status-badge,
+.recent-properties-container .property-revalued-badge{
+    padding: 4px 7px;
+    font-size: 9px;
 }
 
 .property-tag{
@@ -1128,7 +1177,7 @@ header{
 
 @media (max-width: 900px){
     .recent-card{
-        flex-basis: calc((100% - 15px) / 2);
+        flex-basis: calc((100% - 30px) / 3);
     }
 }
 
