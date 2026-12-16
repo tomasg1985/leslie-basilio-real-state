@@ -1148,6 +1148,25 @@ function renderPropertyDetails(property) {
     description.textContent = propertyDescription;
     mainImage.src = getPropertyPrimaryImageUrl(property, 'https://placehold.co/1200x900');
     mainImage.alt = `${property.title} en ${property.location}`;
+
+    const propertyMap = document.querySelector('[data-property-map]');
+    const propertyMapAddress = document.querySelector('[data-property-map-address]');
+    const propertyMapFrame = document.querySelector('[data-property-map-frame]');
+    if (
+        propertyMap instanceof HTMLElement
+        && propertyMapAddress instanceof HTMLElement
+        && propertyMapFrame instanceof HTMLIFrameElement
+    ) {
+        const mapAddress = typeof property.map_address === 'string' ? property.map_address.trim() : '';
+        propertyMap.hidden = !mapAddress;
+        if (mapAddress) {
+            propertyMapAddress.textContent = mapAddress;
+            propertyMapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(mapAddress)}&z=15&output=embed`;
+        } else {
+            propertyMapFrame.removeAttribute('src');
+        }
+    }
+
     characteristics.replaceChildren(...detailItems.map((item) => {
         const listItem = document.createElement('li');
         const label = document.createElement('span');

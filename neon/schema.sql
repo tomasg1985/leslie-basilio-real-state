@@ -8,6 +8,7 @@ create table if not exists public.properties (
     price text not null,
     price_currency text not null default 'USD' check (price_currency in ('USD', 'ARS')),
     location text not null,
+    map_address text not null default '',
     details text not null default '',
     amenities jsonb not null default '[]'::jsonb check (jsonb_typeof(amenities) = 'array'),
     status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
@@ -26,6 +27,7 @@ alter table public.properties
         check (price_currency in ('USD', 'ARS')),
     add column if not exists availability_status text not null default 'available'
         check (availability_status in ('available', 'reserved', 'sold', 'rented')),
+    add column if not exists map_address text not null default '',
     add column if not exists is_revalued boolean not null default false;
 
 update public.properties

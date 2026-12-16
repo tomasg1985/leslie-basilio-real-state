@@ -130,6 +130,7 @@ function fillPropertyForm(property) {
     propertyForm.elements.namedItem('price_currency').value = property.price_currency || legacyCurrency;
     propertyForm.elements.namedItem('price_amount').value = price.replace(/^(?:USD|ARS|U\$S|pesos?)\s*/i, '');
     propertyForm.elements.namedItem('location').value = property.location;
+    propertyForm.elements.namedItem('map_address').value = property.map_address || '';
     propertyForm.elements.namedItem('details').value = property.details || '';
     propertyForm.elements.namedItem('description').value = property.description || '';
     propertyForm.elements.namedItem('amenities').value = Array.isArray(property.amenities)
@@ -331,6 +332,7 @@ async function importCurrentProperties() {
                         availability_status: 'available',
                         price_currency: /^(?:ARS|pesos?)\b/i.test(String(property.price)) ? 'ARS' : 'USD',
                         is_revalued: false,
+                        map_address: '',
                         status: 'published'
                     });
                 });
@@ -394,6 +396,7 @@ if (propertyForm instanceof HTMLFormElement) {
                 title: String(formData.get('title')).trim(),
                 price: /^consultar$/i.test(priceAmount) ? priceAmount : `${priceCurrency} ${priceAmount}`,
                 location: String(formData.get('location')).trim(),
+                map_address: String(formData.get('map_address') || '').trim(),
                 details: String(formData.get('details') || '').trim(),
                 description: String(formData.get('description') || '').trim(),
                 apt_credit: formData.get('apt_credit') === 'on',
