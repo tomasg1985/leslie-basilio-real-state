@@ -1640,7 +1640,8 @@ PROPERTY DETAILS
 
 .property-detailed-image-main{
     position: relative;
-    min-height: 580px;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
     border-radius: 18px;
     background: var(--color-surface-soft);
@@ -1650,9 +1651,11 @@ PROPERTY DETAILS
 .watercolor-logo{
     width: 590px;
     position: absolute;
+    z-index: 1;
     top: 45%;
     left: 20%;
     opacity: 0.45;
+    pointer-events: none;
 }
 
 .property-main-image{
@@ -1660,6 +1663,62 @@ PROPERTY DETAILS
     height: 100%;
     display: block;
     object-fit: cover;
+}
+
+.property-image-expand{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.property-image-expand:focus-visible{
+    outline: 3px solid var(--color-brand);
+    outline-offset: -3px;
+}
+
+.property-image-dialog{
+    position: relative;
+    width: fit-content;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    padding: 48px 16px 16px;
+    overflow: visible;
+    border: 0;
+    border-radius: 12px;
+    background: #171717;
+}
+
+.property-image-dialog::backdrop{
+    background: rgba(0, 0, 0, 0.82);
+}
+
+.property-image-dialog img{
+    display: block;
+    max-width: calc(100vw - 64px);
+    max-height: calc(100vh - 96px);
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.property-image-dialog-close{
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
 }
 
 .thumbnail-container{
@@ -1913,7 +1972,7 @@ PROPERTY DETAILS
     }
 
     .property-detailed-image-main{
-        min-height: 520px;
+        min-height: 0;
     }
 
     .property-contact-section{
@@ -1934,7 +1993,6 @@ PROPERTY DETAILS
 
     .property-detailed-image-main{
         min-height: 0;
-        aspect-ratio: 16 / 10;
     }
 
     .property-contact-section{
@@ -1948,7 +2006,6 @@ PROPERTY DETAILS
     }
 
     .property-detailed-image-main{
-        aspect-ratio: 4 / 3;
         border-radius: 12px;
     }
 

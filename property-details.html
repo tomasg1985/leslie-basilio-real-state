@@ -51,7 +51,9 @@
                     <img src="./images/heart-svgrepo-com.svg" alt="">
                 </button>
                 <img class="watercolor-logo" src="./images/site-logo-02-03.svg" alt="">
-                <img class="property-main-image" id="property-main-image" src="https://imgar.zonapropcdn.com/avisos/resize/1/00/59/68/73/61/1200x1200/2081369701.jpg" alt="Vista de la propiedad">
+                <button class="property-image-expand" type="button" aria-label="Ampliar imagen de la propiedad">
+                    <img class="property-main-image" id="property-main-image" src="https://imgar.zonapropcdn.com/avisos/resize/1/00/59/68/73/61/1200x1200/2081369701.jpg" alt="Vista de la propiedad">
+                </button>
                 <div class="thumbnail-container">
                     <div class="thumbnail-gallery">
                         <button class="property-thumbnail is-active" type="button" data-image="https://imgar.zonapropcdn.com/avisos/resize/1/00/59/68/73/61/1200x1200/2081370652.jpg?isFirstImage=true" aria-label="Ver imagen 1" aria-current="true">
@@ -102,6 +104,11 @@
 
         </div>
     </section>
+
+    <dialog class="property-image-dialog" data-property-image-dialog aria-label="Imagen ampliada de la propiedad">
+        <button class="property-image-dialog-close" type="button" aria-label="Cerrar imagen ampliada">&times;</button>
+        <img data-property-image-dialog-image alt="Vista ampliada de la propiedad">
+    </dialog>
 
     <section>
         <div class="description-and-contact-form">

@@ -1074,6 +1074,29 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
 
 const propertyMainImage = document.querySelector('#property-main-image');
 const propertyThumbnails = Array.from(document.querySelectorAll('.property-thumbnail'));
+const propertyImageDialog = document.querySelector('[data-property-image-dialog]');
+const propertyImageDialogImage = propertyImageDialog?.querySelector('[data-property-image-dialog-image]');
+const propertyImageDialogClose = propertyImageDialog?.querySelector('.property-image-dialog-close');
+
+if (
+    propertyMainImage instanceof HTMLImageElement
+    && propertyImageDialog instanceof HTMLDialogElement
+    && propertyImageDialogImage instanceof HTMLImageElement
+    && propertyImageDialogClose instanceof HTMLButtonElement
+) {
+    propertyMainImage.closest('.property-image-expand')?.addEventListener('click', () => {
+        propertyImageDialogImage.src = propertyMainImage.currentSrc || propertyMainImage.src;
+        propertyImageDialogImage.alt = propertyMainImage.alt;
+        propertyImageDialog.showModal();
+    });
+
+    propertyImageDialogClose.addEventListener('click', () => propertyImageDialog.close());
+    propertyImageDialog.addEventListener('click', (event) => {
+        if (event.target === propertyImageDialog) {
+            propertyImageDialog.close();
+        }
+    });
+}
 
 if (propertyMainImage instanceof HTMLImageElement && propertyThumbnails.length > 0) {
     propertyThumbnails.forEach((thumbnail) => {
@@ -1158,10 +1181,12 @@ function renderPropertyDetails(property) {
         && propertyMapFrame instanceof HTMLIFrameElement
     ) {
         const mapAddress = typeof property.map_address === 'string' ? property.map_address.trim() : '';
-        propertyMap.hidden = !mapAddress;
-        if (mapAddress) {
-            propertyMapAddress.textContent = mapAddress;
-            propertyMapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(mapAddress)}&z=15&output=embed`;
+        const mapLocation = mapAddress
+            || (typeof property.location === 'string' ? property.location.trim() : '');
+        propertyMap.hidden = !mapLocation;
+        if (mapLocation) {
+            propertyMapAddress.textContent = mapLocation;
+            propertyMapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(mapLocation)}&z=15&output=embed`;
         } else {
             propertyMapFrame.removeAttribute('src');
         }
