@@ -14,6 +14,7 @@ const logoutButton = document.querySelector('[data-logout]');
 
 let supabase;
 let currentImages = [];
+let propertySaveInProgress = false;
 
 const availabilityLabels = {
     available: 'Disponible',
@@ -400,7 +401,16 @@ if (loginForm instanceof HTMLFormElement) {
 if (propertyForm instanceof HTMLFormElement) {
     propertyForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        showMessage(adminStatus, '');
+        if (propertySaveInProgress) {
+            return;
+        }
+
+        propertySaveInProgress = true;
+        const submitButton = propertyForm.querySelector('button[type="submit"]');
+        if (submitButton instanceof HTMLButtonElement) {
+            submitButton.disabled = true;
+        }
+        showMessage(adminStatus, 'Guardando propiedad...');
         let propertySaved = false;
 
         try {
@@ -435,12 +445,13 @@ if (propertyForm instanceof HTMLFormElement) {
             const savedProperty = await window.propertyApi.saveProperty(payload, propertyId);
 
             propertySaved = true;
+            propertyForm.elements.namedItem('id').value = savedProperty.id;
             if (photos.length > 0) {
                 await uploadPropertyImages(savedProperty.id, photos, currentImages.length);
             }
 
-            clearPropertyForm();
             await loadProperties();
+            clearPropertyForm();
             showMessage(adminStatus, 'Propiedad guardada.', true);
         } catch (error) {
             const prefix = propertySaved
@@ -448,7 +459,19 @@ if (propertyForm instanceof HTMLFormElement) {
                 : 'No se pudo guardar la propiedad:';
             showMessage(adminStatus, `${prefix} ${getErrorMessage(error)}`);
             if (propertySaved) {
-                await loadProperties();
+                try {
+                    await loadProperties();
+                } catch (refreshError) {
+                    showMessage(
+                        adminStatus,
+                        `${prefix} ${getErrorMessage(error)} No se pudo actualizar el listado: ${getErrorMessage(refreshError)}`
+                    );
+                }
+            }
+        } finally {
+            propertySaveInProgress = false;
+            if (submitButton instanceof HTMLButtonElement) {
+                submitButton.disabled = false;
             }
         }
     });

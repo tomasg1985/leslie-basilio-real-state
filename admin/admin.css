@@ -372,6 +372,12 @@ textarea:focus {
     transform: translateY(-1px);
 }
 
+.button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+    transform: none;
+}
+
 .button:focus-visible,
 .property-list-select:focus-visible,
 .sidebar-link:focus-visible {
