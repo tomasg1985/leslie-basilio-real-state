@@ -38,6 +38,19 @@ function getErrorMessage(error) {
         : message;
 }
 
+function getOptionalSurface(value, name) {
+    const rawValue = String(value || '').trim();
+    if (!rawValue) {
+        return null;
+    }
+
+    const surface = Number(rawValue);
+    if (!Number.isFinite(surface) || surface < 0) {
+        throw new Error(`${name} debe ser un número mayor o igual a cero.`);
+    }
+    return surface;
+}
+
 function updateDashboardStats(properties) {
     const counts = {
         total: properties.length,
@@ -131,6 +144,12 @@ function fillPropertyForm(property) {
     propertyForm.elements.namedItem('price_amount').value = price.replace(/^(?:USD|ARS|U\$S|pesos?)\s*/i, '');
     propertyForm.elements.namedItem('location').value = property.location;
     propertyForm.elements.namedItem('map_address').value = property.map_address || '';
+    const legacySurface = typeof property.details === 'string'
+        ? property.details.match(/([\d.]+)\s*m²/i)
+        : null;
+    propertyForm.elements.namedItem('surface_total').value = property.surface_total
+        ?? (legacySurface ? Number(legacySurface[1].replace(/\./g, '')) : '');
+    propertyForm.elements.namedItem('surface_covered').value = property.surface_covered ?? '';
     propertyForm.elements.namedItem('details').value = property.details || '';
     propertyForm.elements.namedItem('description').value = property.description || '';
     propertyForm.elements.namedItem('amenities').value = Array.isArray(property.amenities)
@@ -317,6 +336,8 @@ async function importCurrentProperties() {
                     if (!property.title || !property.type || !property.price || !property.location) {
                         throw new Error(`Hay una propiedad incompleta en la categoría ${group.category}.`);
                     }
+                    const details = typeof property.details === 'string' ? property.details : '';
+                    const legacySurface = details.match(/([\d.]+)\s*m²/i);
                     rows.push({
                         operation,
                         category: group.category,
@@ -325,7 +346,9 @@ async function importCurrentProperties() {
                         description: '',
                         price: String(property.price),
                         location: String(property.location),
-                        details: typeof property.details === 'string' ? property.details : '',
+                        surface_total: legacySurface ? Number(legacySurface[1].replace(/\./g, '')) : null,
+                        surface_covered: null,
+                        details,
                         amenities: [],
                         apt_credit: false,
                         is_temporary: false,
@@ -397,6 +420,8 @@ if (propertyForm instanceof HTMLFormElement) {
                 price: /^consultar$/i.test(priceAmount) ? priceAmount : `${priceCurrency} ${priceAmount}`,
                 location: String(formData.get('location')).trim(),
                 map_address: String(formData.get('map_address') || '').trim(),
+                surface_total: getOptionalSurface(formData.get('surface_total'), 'La superficie total'),
+                surface_covered: getOptionalSurface(formData.get('surface_covered'), 'La superficie cubierta'),
                 details: String(formData.get('details') || '').trim(),
                 description: String(formData.get('description') || '').trim(),
                 apt_credit: formData.get('apt_credit') === 'on',

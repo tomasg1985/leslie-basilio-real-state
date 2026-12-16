@@ -67,7 +67,9 @@ test('admin property updates use the existing Supabase session and Neon REST end
     const property = {
         operation: 'sale',
         status: 'published',
-        title: 'Casa'
+        title: 'Casa',
+        surface_total: 123.5,
+        surface_covered: 97.25
     };
 
     await browser.client.saveProperty(property, '550e8400-e29b-41d4-a716-446655440000');

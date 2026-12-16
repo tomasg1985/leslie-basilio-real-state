@@ -202,9 +202,17 @@
                                         Dirección para el mapa <span class="label-hint">Se mostrará públicamente en el detalle de la propiedad</span>
                                         <input name="map_address" autocomplete="street-address" placeholder="Calle, altura, ciudad y provincia">
                                     </label>
+                                    <label>
+                                        Superficie total (m²)
+                                        <input name="surface_total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 120">
+                                    </label>
+                                    <label>
+                                        Superficie cubierta (m²)
+                                        <input name="surface_covered" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 95">
+                                    </label>
                                     <label class="form-grid-wide">
                                         Características principales
-                                        <input name="details" placeholder="2 dormitorios · 1 baño · 68 m²">
+                                        <input name="details" placeholder="2 dormitorios · 1 baño">
                                     </label>
                                     <label class="form-grid-wide">
                                         Descripción

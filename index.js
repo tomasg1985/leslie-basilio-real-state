@@ -539,6 +539,52 @@ function getPropertyPrimaryImageUrl(property, placeholder = 'https://placehold.c
         : placeholder;
 }
 
+function getSurfaceValue(value) {
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
+
+    const surface = Number(value);
+    return Number.isFinite(surface) && surface >= 0 ? surface : null;
+}
+
+function getLegacySurfaceTotal(details) {
+    const match = typeof details === 'string' ? details.match(/([\d.]+)\s*m²/i) : null;
+    return match ? Number(match[1].replace(/\./g, '')) : null;
+}
+
+function getPropertySurfaces(property) {
+    return {
+        total: getSurfaceValue(property.surface_total) ?? getLegacySurfaceTotal(property.details),
+        covered: getSurfaceValue(property.surface_covered)
+    };
+}
+
+function formatSurfaceValue(surface) {
+    return new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(surface);
+}
+
+function getPropertySurfaceSummary(property) {
+    const total = getSurfaceValue(property.surface_total);
+    const covered = getSurfaceValue(property.surface_covered);
+    return [
+        total === null ? '' : `Total: ${formatSurfaceValue(total)} m²`,
+        covered === null ? '' : `Cubierta: ${formatSurfaceValue(covered)} m²`
+    ].filter(Boolean).join(' · ');
+}
+
+function appendPropertySurfaceSummary(container, property) {
+    const summary = getPropertySurfaceSummary(property);
+    if (!summary) {
+        return;
+    }
+
+    const surface = document.createElement('p');
+    surface.className = 'property-caracteristics property-surface-summary';
+    surface.textContent = summary;
+    container.appendChild(surface);
+}
+
 const recentPropertiesContainer = document.querySelector('[data-recent-properties]');
 const recentPropertiesStatus = document.querySelector('[data-recent-properties-status]');
 
@@ -615,6 +661,7 @@ if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus i
                 details.className = 'property-caracteristics';
                 details.textContent = property.details || '';
                 content.append(price, title, location, details);
+                appendPropertySurfaceSummary(content, property);
                 card.append(type, likeButton, image);
                 if (badges) {
                     card.appendChild(badges);
@@ -697,7 +744,8 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         const bedrooms = propertyDetails.match(/(\d+)\s*dormitorios?/i);
         const bathrooms = propertyDetails.match(/(\d+)\s*baños?/i);
         const rooms = propertyDetails.match(/(\d+)\s*ambientes?/i);
-        const area = propertyDetails.match(/([\d.]+)\s*m²/i);
+        const legacySurfaceTotal = getLegacySurfaceTotal(propertyDetails);
+        const surfaces = getPropertySurfaces(property);
         const garageCount = category === 'Cocheras'
             ? property.type === 'Cochera múltiple' ? 3 : property.type === 'Cochera doble' ? 2 : 1
             : ['Casas', 'Departamentos'].includes(category) ? 1 : 0;
@@ -712,8 +760,12 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         card.dataset.garages = String(garageCount);
         card.dataset.pool = category === 'Casas' && ['Casa', 'Chalet', 'Quinta'].includes(property.type) ? 'yes' : 'no';
         card.dataset.pets = residentialCategory ? 'yes' : 'no';
-        card.dataset.surfaceTotal = area ? area[1].replace(/\./g, '') : '';
-        card.dataset.surfaceCovered = area ? String(Math.round(Number(area[1].replace(/\./g, '')) * (category === 'Cocheras' ? 0.9 : 0.75))) : '';
+        card.dataset.surfaceTotal = surfaces.total === null ? '' : String(surfaces.total);
+        const surfaceCovered = surfaces.covered
+            ?? (legacySurfaceTotal === null
+                ? null
+                : Math.round(legacySurfaceTotal * (category === 'Cocheras' ? 0.9 : 0.75)));
+        card.dataset.surfaceCovered = surfaceCovered === null ? '' : String(surfaceCovered);
         tag.className = 'property-tag';
         tag.textContent = property.type;
         likeButton.className = 'like-btn';
@@ -732,6 +784,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         details.className = 'property-caracteristics';
         details.textContent = propertyDetails;
         cardData.append(price, title, location, details);
+        appendPropertySurfaceSummary(cardData, property);
         card.append(tag, likeButton, image);
         if (badges) {
             card.appendChild(badges);
@@ -1160,7 +1213,8 @@ function renderPropertyDetails(property) {
     const propertyDetails = typeof property.details === 'string' ? property.details : '';
     const detailItems = propertyDetails.split('·').map((item) => item.trim()).filter(Boolean);
     const operationName = property.operation === 'rent' ? 'Alquiler' : 'Venta';
-    const area = propertyDetails.match(/[\d.]+\s*m²/i)?.[0] || 'No especificada';
+    const surfaces = getPropertySurfaces(property);
+    const surfaceCovered = getSurfaceValue(property.surface_covered);
     const propertyDescription = property.description
         || `${property.title} en ${property.location}. ${propertyDetails} Consultanos para recibir más información.`;
 
@@ -1253,10 +1307,15 @@ function renderPropertyDetails(property) {
     }
 
     const descriptionValues = Array.from(descriptionDetails.querySelectorAll('strong'));
-    if (descriptionValues.length >= 3) {
+    if (descriptionValues.length >= 4) {
         descriptionValues[0].textContent = property.type;
         descriptionValues[1].textContent = operationName;
-        descriptionValues[2].textContent = area;
+        descriptionValues[2].textContent = surfaces.total === null
+            ? 'No especificada'
+            : `${formatSurfaceValue(surfaces.total)} m²`;
+        descriptionValues[3].textContent = surfaceCovered === null
+            ? 'No especificada'
+            : `${formatSurfaceValue(surfaceCovered)} m²`;
     }
 
     const imageTag = document.querySelector('.image-tag');
@@ -1379,6 +1438,7 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 details.className = 'property-caracteristics';
                 details.textContent = property.details || '';
                 content.append(price, title, propertyLocation, details);
+                appendPropertySurfaceSummary(content, property);
                 card.append(type, image);
                 if (badges) {
                     card.appendChild(badges);

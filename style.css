@@ -1033,7 +1033,7 @@ header{
     position: absolute;
     z-index: 1;
     left: 12px;
-    bottom: 12px;
+    top: 52px;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -1176,6 +1176,10 @@ header{
     margin-bottom: 4px;
     font-size: 16px;
     color: var(--color-muted);
+}
+
+.property-surface-summary{
+    font-weight: 600;
 }
 
 /*====================================================
@@ -2116,7 +2120,7 @@ PROPERTY DETAILS
 .property-description-details{
     margin-top: 28px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 

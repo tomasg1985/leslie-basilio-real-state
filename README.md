@@ -19,6 +19,7 @@ La aplicación presenta una interfaz comercial en español rioplatense diseñada
   - **Ambientes y distribución:** Filtros por cantidad de ambientes, dormitorios y baños.
   - **Tipo de propiedad:** Categorías segmentadas en **Departamento** (Departamento, PH, Loft, Penthouse), **Casa** (Casa, Casa Dúplex, Casa quinta, Chalet), **Terreno** (Terreno, Lote) y **Comercial** (Local comercial, Oficina).
   - **Filtros adicionales:** Cocheras (`1 cochera`, `2 o más cocheras`), pileta (`Sí` / `No`), mascotas (`Sí` / `No`) y superficie cubierta/total en `m²`.
+- **Gestión de propiedades:** El administrador permite cargar por separado la superficie total y la cubierta; ambas se muestran en las tarjetas y el detalle.
 - **Exploración por categorías:** Acceso directo a secciones de *Departamentos*, *Casas*, *Alquileres Temporales* y *Emprendimientos*.
 - **Carrusel de nuevos ingresos:** Módulo con controles de desplazamiento (`←` / `→`) y estado de carga dinámico (*"Cargando propiedades recientes..."*).
 - **Captación y contacto:** Llamado a la acción orientado a propietarios (*"¿Querés vender tu propiedad?"*), accesos a *Quienes somos*, *Vender*, *Alquilar* y *Contactanos*, junto con enlaces institucionales y legales en el pie de página.

@@ -15,7 +15,7 @@ El proyecto Supabase actualmente publica una clave JWKS ES256, compatible con la
 
 ## 2. Crear tablas y permisos
 
-Después de habilitar Data API, ejecuta [`neon/schema.sql`](./neon/schema.sql) en el SQL Editor de Neon. El esquema concede acceso a las tablas mediante RLS: cualquier sesión puede leer propiedades publicadas, mientras que solo los UUID incluidos en `public.admin_users` pueden administrar propiedades e imágenes. Si las tablas ya existían, vuelve a ejecutar el esquema para agregar los campos de moneda, estado comercial, retasación y dirección del mapa; los precios existentes con prefijo `ARS` o `Pesos` se reconocen como pesos y los demás conservan la moneda USD predeterminada. Actualiza la caché del esquema de Neon Data API después de ejecutar los cambios.
+Después de habilitar Data API, ejecuta [`neon/schema.sql`](./neon/schema.sql) en el SQL Editor de Neon. El esquema concede acceso a las tablas mediante RLS: cualquier sesión puede leer propiedades publicadas, mientras que solo los UUID incluidos en `public.admin_users` pueden administrar propiedades e imágenes. Si las tablas ya existían, vuelve a ejecutar el esquema para agregar los campos de moneda, estado comercial, retasación, dirección del mapa y superficies total y cubierta; los precios existentes con prefijo `ARS` o `Pesos` se reconocen como pesos y los demás conservan la moneda USD predeterminada. Actualiza la caché del esquema de Neon Data API después de ejecutar los cambios.
 
 La fila de `public.admin_users` en Neon debe contener el UUID de la cuenta Supabase del administrador. El comando de exportación del paso siguiente también migra esa tabla; si lo usas, no insertes antes el mismo UUID manualmente. Si no migras esa tabla, agrega el UUID desde el SQL Editor de Neon:
 
