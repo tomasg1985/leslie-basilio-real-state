@@ -519,13 +519,23 @@ function normalizeSearchValue(value) {
         .trim();
 }
 
-function getPropertyPrimaryImageUrl(supabase, property, placeholder = 'https://placehold.co/470x250') {
+function getPropertyImagePublicUrl(storagePath) {
+    const storageBaseUrl = window.SUPABASE_CONFIG?.url;
+    if (typeof storageBaseUrl !== 'string' || !storageBaseUrl) {
+        throw new Error('Falta configurar la URL pública de las imágenes.');
+    }
+
+    const imagePath = storagePath.split('/').map(encodeURIComponent).join('/');
+    return `${storageBaseUrl.replace(/\/$/, '')}/storage/v1/object/public/property-images/${imagePath}`;
+}
+
+function getPropertyPrimaryImageUrl(property, placeholder = 'https://placehold.co/470x250') {
     const images = Array.isArray(property.property_images) ? [...property.property_images] : [];
     images.sort((first, second) => first.sort_order - second.sort_order);
     const imagePath = images[0]?.storage_path;
 
     return imagePath
-        ? supabase.storage.from('property-images').getPublicUrl(imagePath).data.publicUrl
+        ? getPropertyImagePublicUrl(imagePath)
         : placeholder;
 }
 
@@ -535,19 +545,9 @@ const recentPropertiesStatus = document.querySelector('[data-recent-properties-s
 if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus instanceof HTMLElement) {
     (async () => {
         try {
-            const supabase = await window.supabaseClientReady;
-            const { data: properties, error } = await supabase
-                .from('properties')
-                .select('*, property_images(storage_path, sort_order)')
-                .eq('status', 'published')
-                .order('created_at', { ascending: false })
-                .limit(8);
-
-            if (error) {
-                throw error;
-            }
+            const properties = await window.propertyApi.getProperties({ limit: 8 });
             if (!Array.isArray(properties)) {
-                throw new Error('Supabase devolvió una lista de propiedades no válida.');
+                throw new Error('La API devolvió una lista de propiedades no válida.');
             }
             if (properties.length === 0) {
                 recentPropertiesStatus.textContent = 'Todavía no hay propiedades publicadas.';
@@ -572,7 +572,7 @@ if (recentPropertiesContainer instanceof HTMLElement && recentPropertiesStatus i
                 likeButton.className = 'like-btn';
                 likeButton.src = './images/heart-svgrepo-com.svg';
                 likeButton.alt = '';
-                image.src = getPropertyPrimaryImageUrl(supabase, property);
+                image.src = getPropertyPrimaryImageUrl(property);
                 image.alt = `${property.type} en ${property.location}`;
                 image.loading = 'lazy';
                 content.className = 'card-data';
@@ -612,19 +612,9 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
     let buyPropertyGroups = [];
 
     try {
-        const supabase = await window.supabaseClientReady;
-        const { data: properties, error } = await supabase
-            .from('properties')
-            .select('*, property_images(storage_path, sort_order)')
-            .eq('operation', operation)
-            .eq('status', 'published')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            throw error;
-        }
+        const properties = await window.propertyApi.getProperties({ operation });
         if (!Array.isArray(properties)) {
-            throw new Error('Supabase devolvió una lista de propiedades no válida.');
+            throw new Error('La API devolvió una lista de propiedades no válida.');
         }
 
         const groups = new Map();
@@ -645,7 +635,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         return;
     }
 
-    const createPropertyCard = (property, category, supabase) => {
+    const createPropertyCard = (property, category) => {
         const card = document.createElement('a');
         const tag = document.createElement('p');
         const likeButton = document.createElement('img');
@@ -692,7 +682,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         likeButton.className = 'like-btn';
         likeButton.src = './images/heart-svgrepo-com.svg';
         likeButton.alt = '';
-        image.src = getPropertyPrimaryImageUrl(supabase, property);
+        image.src = getPropertyPrimaryImageUrl(property);
         image.alt = `${property.type} ${listingLabel} en ${property.location}`;
         image.loading = 'lazy';
         cardData.className = 'card-data';
@@ -710,7 +700,6 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         return card;
     };
 
-    const supabase = await window.supabaseClientReady;
     buyPropertyGroups.forEach(({ category, properties }) => {
         const group = document.createElement('section');
         const title = document.createElement('h3');
@@ -721,7 +710,7 @@ if (buyPropertyGroupsContainer instanceof HTMLElement && buyResultsCount instanc
         title.textContent = category;
         cards.className = 'buy-property-group-cards';
         properties.forEach((property) => {
-            cards.appendChild(createPropertyCard(property, category, supabase));
+            cards.appendChild(createPropertyCard(property, category));
         });
         group.append(title, cards);
         buyPropertyGroupsContainer.appendChild(group);
@@ -1081,7 +1070,7 @@ if (propertyContactForm instanceof HTMLFormElement) {
     });
 }
 
-function renderPropertyDetails(supabase, property) {
+function renderPropertyDetails(property) {
     const title = document.querySelector('.property-detail-title');
     const operationLabel = document.querySelector('.property-detail-heading .property-detail-eyebrow');
     const value = document.querySelector('.property-value');
@@ -1116,7 +1105,7 @@ function renderPropertyDetails(supabase, property) {
     value.textContent = property.price;
     summary.textContent = propertyDetails;
     description.textContent = propertyDescription;
-    mainImage.src = getPropertyPrimaryImageUrl(supabase, property, 'https://placehold.co/1200x900');
+    mainImage.src = getPropertyPrimaryImageUrl(property, 'https://placehold.co/1200x900');
     mainImage.alt = `${property.title} en ${property.location}`;
     characteristics.replaceChildren(...detailItems.map((item) => {
         const listItem = document.createElement('li');
@@ -1135,7 +1124,7 @@ function renderPropertyDetails(supabase, property) {
         thumbnailGallery.replaceChildren();
         thumbnailContainer.hidden = images.length === 0;
         images.forEach((image, index) => {
-            const imageUrl = supabase.storage.from('property-images').getPublicUrl(image.storage_path).data.publicUrl;
+            const imageUrl = getPropertyImagePublicUrl(image.storage_path);
             const thumbnail = document.createElement('button');
             const thumbnailImage = document.createElement('img');
             thumbnail.type = 'button';
@@ -1227,7 +1216,6 @@ const selectedPropertyId = propertyDetailParams.get('id');
 if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus instanceof HTMLElement) {
     (async () => {
         try {
-            const supabase = await window.supabaseClientReady;
             const limit = Number.parseInt(relatedPropertiesContainer.dataset.limit || '', 10);
             if (!Number.isInteger(limit) || limit < 1) {
                 throw new Error('La cantidad de propiedades recomendadas no es válida.');
@@ -1239,21 +1227,9 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                     throw new Error('Falta el identificador de la propiedad solicitada.');
                 }
 
-                const { data: property, error } = await supabase
-                    .from('properties')
-                    .select('*, property_images(storage_path, alt_text, sort_order)')
-                    .eq('id', selectedPropertyId)
-                    .eq('status', 'published')
-                    .single();
-
-                if (error) {
-                    throw error;
-                }
-                if (!property) {
-                    throw new Error('No se encontró la propiedad solicitada.');
-                }
+                const property = await window.propertyApi.getProperty(selectedPropertyId);
                 selectedProperty = property;
-                renderPropertyDetails(supabase, property);
+                renderPropertyDetails(property);
                 relatedPropertiesContainer.dataset.operation = property.operation;
                 relatedPropertiesContainer.dataset.category = property.category;
                 relatedPropertiesContainer.dataset.location = property.location;
@@ -1266,21 +1242,12 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 throw new Error('La referencia de las propiedades recomendadas no es válida.');
             }
 
-            let candidatesQuery = supabase
-                .from('properties')
-                .select('*, property_images(storage_path, sort_order)')
-                .eq('operation', operation)
-                .eq('status', 'published')
-                .order('created_at', { ascending: false });
-            if (selectedProperty) {
-                candidatesQuery = candidatesQuery.neq('id', selectedProperty.id);
-            }
-            const { data: candidates, error: candidatesError } = await candidatesQuery;
-            if (candidatesError) {
-                throw candidatesError;
-            }
+            const candidates = await window.propertyApi.getProperties({
+                operation,
+                excludeId: selectedProperty?.id
+            });
             if (!Array.isArray(candidates)) {
-                throw new Error('Supabase devolvió recomendaciones no válidas.');
+                throw new Error('La API devolvió recomendaciones no válidas.');
             }
 
             const normalizedLocation = selectedLocation.toLocaleLowerCase('es-AR');
@@ -1313,7 +1280,7 @@ if (relatedPropertiesContainer instanceof HTMLElement && relatedPropertiesStatus
                 card.setAttribute('aria-label', `Ver propiedad: ${property.title}`);
                 type.className = 'property-tag';
                 type.textContent = property.type;
-                image.src = getPropertyPrimaryImageUrl(supabase, property);
+                image.src = getPropertyPrimaryImageUrl(property);
                 image.alt = `${property.type} recomendado en ${property.location}`;
                 image.loading = 'lazy';
                 content.className = 'card-data';

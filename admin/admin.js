@@ -137,16 +137,12 @@ async function loadProperties() {
         return;
     }
 
-    const { data, error } = await supabase
-        .from('properties')
-        .select('*, property_images(id, storage_path, alt_text, sort_order)')
-        .order('updated_at', { ascending: false });
-
-    if (error) {
-        throw error;
-    }
+    const data = await window.propertyApi.getProperties({
+        admin: true,
+        order: 'updated_at.desc'
+    });
     if (!Array.isArray(data)) {
-        throw new Error('Supabase devolvió una lista de propiedades no válida.');
+        throw new Error('La API devolvió una lista de propiedades no válida.');
     }
 
     updateDashboardStats(data);
@@ -205,18 +201,19 @@ async function uploadPropertyImages(propertyId, files, startingOrder) {
             throw uploadError;
         }
 
-        const { error: imageError } = await supabase.from('property_images').insert({
-            property_id: propertyId,
-            storage_path: storagePath,
-            alt_text: file.name,
-            sort_order: startingOrder + index
-        });
-        if (imageError) {
+        try {
+            await window.propertyApi.createImage({
+                property_id: propertyId,
+                storage_path: storagePath,
+                alt_text: file.name,
+                sort_order: startingOrder + index
+            });
+        } catch (error) {
             const { error: cleanupError } = await storage.remove([storagePath]);
             if (cleanupError) {
                 console.error('No se pudo retirar una foto sin registro.', cleanupError);
             }
-            throw imageError;
+            throw error;
         }
     }
 }
@@ -227,13 +224,7 @@ async function removePropertyImage(image) {
     }
 
     try {
-        const { error: rowError } = await supabase
-            .from('property_images')
-            .delete()
-            .eq('id', image.id);
-        if (rowError) {
-            throw rowError;
-        }
+        await window.propertyApi.deleteImage(image.id);
 
         const { error: storageError } = await supabase
             .storage
@@ -257,10 +248,7 @@ async function deleteProperty(property) {
     }
 
     try {
-        const { error } = await supabase.from('properties').delete().eq('id', property.id);
-        if (error) {
-            throw error;
-        }
+        await window.propertyApi.deleteProperty(property.id);
 
         const paths = (property.property_images || []).map((image) => image.storage_path);
         if (paths.length > 0) {
@@ -333,13 +321,7 @@ async function importCurrentProperties() {
             });
         });
 
-        const { error } = await supabase.from('properties').upsert(rows, {
-            onConflict: 'operation,category,title',
-            ignoreDuplicates: true
-        });
-        if (error) {
-            throw error;
-        }
+        await window.propertyApi.importProperties(rows);
 
         await loadProperties();
         showMessage(adminStatus, `Importación completada: ${rows.length} propiedades procesadas.`, true);
@@ -401,13 +383,7 @@ if (propertyForm instanceof HTMLFormElement) {
                     .filter(Boolean)
             };
             const photos = propertyForm.elements.namedItem('photos').files;
-            const saveQuery = propertyId
-                ? supabase.from('properties').update(payload).eq('id', propertyId)
-                : supabase.from('properties').insert(payload);
-            const { data: savedProperty, error } = await saveQuery.select().single();
-            if (error) {
-                throw error;
-            }
+            const savedProperty = await window.propertyApi.saveProperty(payload, propertyId);
 
             propertySaved = true;
             if (photos.length > 0) {
@@ -469,12 +445,14 @@ if (logoutButton instanceof HTMLButtonElement) {
         if (error) {
             throw error;
         }
-        if (data.session) {
+        if (data.session && data.session.user.is_anonymous !== true) {
             showDashboard();
             await loadProperties();
+        } else {
+            showLogin();
         }
     } catch (error) {
         const target = dashboard instanceof HTMLElement && !dashboard.hidden ? adminStatus : loginStatus;
-        showMessage(target, `No se pudo conectar con Supabase: ${getErrorMessage(error)}`);
+        showMessage(target, `No se pudo conectar con el servicio de propiedades: ${getErrorMessage(error)}`);
     }
 })();
